@@ -2564,7 +2564,7 @@ async function loadStats() {
 // переход по ссылке-приглашению (startapp=<id игры>)
 function handleStartParam() {
   const gid = tg?.initDataUnsafe?.start_param || new URLSearchParams(location.search).get('game');
-  if (gid === 'stickers') { switchTab('stickers'); return; }
+  if (new URLSearchParams(location.search).get('tab') === 'stickers' || gid === 'stickers') { switchTab('stickers'); return; }
   if (/^q\d+$/.test(gid || '')) { window.ST_DEEP = +gid.slice(1); switchTab('stickers'); return; }
   if (gid) { switchTab('game', true); openGame(gid, true); }
 }
@@ -2576,6 +2576,7 @@ function handleStartParam() {
 // Теги: kind = owner (фиолетовый) | admin (зелёный) | tag (свой цвет c из группы)
 let ME = 'Scrooge McDuck', MEID = null;
 const LIVE = !!tg?.initData;
+const PICK = !!tg?.initDataUnsafe?.query_id; // открыт из инлайн-панели чата: выбираем стикер для отправки в чат
 const STA = {
   'Scrooge McDuck': { c: '#fb923c' },
   'ritiss': { c: '#2dd4bf', tag: { t: 'Королева', kind: 'tag', c: '#2dd4bf' } },
@@ -2700,7 +2701,7 @@ function stNav(v, sub, quiet) {
   document.getElementById('st-hd').innerHTML = `
     <div class="st-grp" onclick="stNav('groups')" style="cursor:pointer"><div class="st-ava" style="background:${g.c}">${escHtml(g.n[0])}</div>
       <div style="flex:1"><b>${escHtml(g.n)}</b><small>${n} стикеров · ${g.m.toLocaleString('ru')} участников</small></div><span style="color:var(--subtext);font-size:20px">›</span></div>
-    ${ST.view === 'groups' ? '' : `<div class="st-help">В группе ответьте на сообщение командой <code>/l</code> — бот сделает стикер. <code>/l 5</code> — из 5 сообщений подряд.</div>
+    ${ST.view === 'groups' ? '' : `<div class="st-help">${PICK ? 'Выберите стикер — он сразу отправится в чат, из которого вы открыли список.' : 'В группе ответьте на сообщение командой <code>/l</code> — бот сделает стикер. <code>/l 5</code> — из 5 сообщений подряд.'}</div>
     <div class="st-nav">${[['feed', '📚 Лента'], ['game', '🎯 Кто сказал?'], ['style', '🎨 Стиль']].map(([k, l]) => `<button class="st-chip ${ST.view === k ? 'on' : ''}" onclick="stNav('${k}')">${l}</button>`).join('')}</div>
     ${ST.view === 'feed' ? `<div class="st-nav" style="padding-top:0">${[['me', '👤 Я'], ['all', '👥 Все']].map(([k, l]) => `<button class="st-chip ${ST.sub === k ? 'on' : ''}" onclick="stNav('feed','${k}')">${l}</button>`).join('')}</div>` : ''}`}`;
   ({ feed: () => ST.sub === 'me' ? stMe() : stFeed(), game: stGame, style: stStyleView, groups: stGroups })[ST.view]();
@@ -2744,7 +2745,7 @@ function stFeedList(l) { document.getElementById('st-list').innerHTML = l.length
 function stCard(q, i) {
   const ex = q.msgs.length > 3;
   return `<div class="st-card${ST.fx ? ' st-in' : ''}" style="--i:${Math.min(i || 0, 8)}" onclick="stOpen(${q.id})"><div class="st-meta"><span>${q.msgs.length > 1 ? 'диалог · ' : ''}${q.ago}</span><span>№${q.id}</span></div>${stBubbles(q, stStyle, { max: 3 })}
-    <div class="st-foot"><button data-v="${q.id}" class="st-vote up ${q.my > 0 ? 'on' : ''}" onclick="event.stopPropagation();stVote(${q.id},1)">👍 ${q.up}</button><button data-v="${q.id}" class="st-vote dn ${q.my < 0 ? 'on' : ''}" onclick="event.stopPropagation();stVote(${q.id},-1)">👎 ${q.down}</button><span class="st-open">${ex ? 'Ещё ' + (q.msgs.length - 3) + ' ›' : 'Открыть ›'}</span></div></div>`;
+    <div class="st-foot"><button data-v="${q.id}" class="st-vote up ${q.my > 0 ? 'on' : ''}" onclick="event.stopPropagation();stVote(${q.id},1)">👍 ${q.up}</button><button data-v="${q.id}" class="st-vote dn ${q.my < 0 ? 'on' : ''}" onclick="event.stopPropagation();stVote(${q.id},-1)">👎 ${q.down}</button><span class="st-open">${PICK ? 'Выбрать ›' : ex ? 'Ещё ' + (q.msgs.length - 3) + ' ›' : 'Открыть ›'}</span></div></div>`;
 }
 function stVote(id, v) {
   const q = ST.quotes.find(x => x.id === id); if (!q) return;
@@ -2782,6 +2783,7 @@ function stOpen(id, quiet) {
   document.getElementById('st-sh').innerHTML = `<div class="modal-handle" style="margin:0 auto 12px"></div>
     <div class="st-meta"><span>${escHtml(stG().n)}</span><span>№${q.id}</span></div>${stBubbles(q)}
     <div class="st-foot"><button data-v="${q.id}" class="st-vote up ${q.my > 0 ? 'on' : ''}" onclick="stVote(${q.id},1)">👍 ${q.up}</button><button data-v="${q.id}" class="st-vote dn ${q.my < 0 ? 'on' : ''}" onclick="stVote(${q.id},-1)">👎 ${q.down}</button><span class="st-open">${stStyle.emo} Sticker</span></div>
+    ${PICK ? `<button class="g-btn" style="margin:14px 0 0" onclick="stPickSend(${q.id})">📤 Отправить в чат</button>` : ''}
     <div class="st-acts" style="grid-template-columns:repeat(4,1fr)"><button class="st-act" onclick="stSend(${q.id})"><span>📤</span>Отправить</button><button class="st-act" onclick="stStory(${q.id})"><span>✨</span>В историю</button><button class="st-act" onclick="stSave(${q.id})"><span>💾</span>Сохранить</button><button class="st-act" onclick="stDel(${q.id})"><span>🗑</span>Удалить</button></div>
     <div class="st-row"><span>Кто сказал</span><b style="display:flex;gap:6px;align-items:center">${stAva(a, 22)}${escHtml(a)} ${stBadge((STA[a] || {}).tag)}</b></div><div class="st-row"><span>Процитировал</span><b>${q.by === 'self-quote' ? 'self-quote' : escHtml(q.by)}</b></div><div class="st-row"><span>Создан</span><b>${q.ago}</b></div>
     ${more.length ? `<div class="st-sec" style="margin:16px 0 8px;display:flex;justify-content:space-between">Ещё из группы<span style="color:var(--primary2);text-transform:none;cursor:pointer" onclick="stClose();ST.sub='all';stNav('feed')">Все цитаты</span></div>
@@ -2790,6 +2792,12 @@ function stOpen(id, quiet) {
   ST.fx = 0; document.getElementById('st-ov').classList.add('open');
 }
 function stClose() { document.getElementById('st-ov').classList.remove('open'); }
+async function stPickSend(id) {
+  const q = ST.quotes.find(x => x.id === id); if (!q) return;
+  if (!LIVE) return showToast('📤 Отправлено в чат (демо)');
+  try { await gApi('/stk/inline_send', 'POST', { id: q.qid, query_id: tg.initDataUnsafe.query_id }); try { tg.HapticFeedback?.notificationOccurred('success'); } catch (e) {} tg.close(); }
+  catch (e) { showToast(e.message); }
+}
 async function stSend(id, file) {
   const q = ST.quotes.find(x => x.id === id); if (!q) return;
   if (!LIVE) return showToast('📤 Стикер №' + id + ' отправлен в чат с ботом (демо)');

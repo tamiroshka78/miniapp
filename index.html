@@ -2576,7 +2576,7 @@ function handleStartParam() {
 // Теги: kind = owner (фиолетовый) | admin (зелёный) | tag (свой цвет c из группы)
 let ME = 'Scrooge McDuck', MEID = null;
 const LIVE = !!tg?.initData;
-const PICK = !!tg?.initDataUnsafe?.query_id; // открыт из инлайн-панели чата: выбираем стикер для отправки в чат
+const PICK = !!tg?.initDataUnsafe?.query_id || new URLSearchParams(location.search).get('pick') === '1'; // открыт из инлайн-панели чата
 const STA = {
   'Scrooge McDuck': { c: '#fb923c' },
   'ritiss': { c: '#2dd4bf', tag: { t: 'Королева', kind: 'tag', c: '#2dd4bf' } },
@@ -2744,7 +2744,7 @@ function stSorted() {
 function stFeedList(l) { document.getElementById('st-list').innerHTML = l.length ? l.map(stCard).join('') : '<div class="st-empty">' + (ST.q ? 'Ничего не найдено' : 'Пока нет стикеров 🙂<br>Ответьте <b>/l</b> на сообщение в группе или перешлите сообщения боту') + '</div>'; }
 function stCard(q, i) {
   const ex = q.msgs.length > 3;
-  return `<div class="st-card${ST.fx ? ' st-in' : ''}" style="--i:${Math.min(i || 0, 8)}" onclick="stOpen(${q.id})"><div class="st-meta"><span>${q.msgs.length > 1 ? 'диалог · ' : ''}${q.ago}</span><span>№${q.id}</span></div>${stBubbles(q, stStyle, { max: 3 })}
+  return `<div class="st-card${ST.fx ? ' st-in' : ''}" style="--i:${Math.min(i || 0, 8)}" onclick="${PICK ? 'stPickSend' : 'stOpen'}(${q.id})"><div class="st-meta"><span>${q.msgs.length > 1 ? 'диалог · ' : ''}${q.ago}</span><span>№${q.id}</span></div>${stBubbles(q, stStyle, { max: 3 })}
     <div class="st-foot"><button data-v="${q.id}" class="st-vote up ${q.my > 0 ? 'on' : ''}" onclick="event.stopPropagation();stVote(${q.id},1)">👍 ${q.up}</button><button data-v="${q.id}" class="st-vote dn ${q.my < 0 ? 'on' : ''}" onclick="event.stopPropagation();stVote(${q.id},-1)">👎 ${q.down}</button><span class="st-open">${PICK ? 'Выбрать ›' : ex ? 'Ещё ' + (q.msgs.length - 3) + ' ›' : 'Открыть ›'}</span></div></div>`;
 }
 function stVote(id, v) {
@@ -2795,8 +2795,14 @@ function stClose() { document.getElementById('st-ov').classList.remove('open'); 
 async function stPickSend(id) {
   const q = ST.quotes.find(x => x.id === id); if (!q) return;
   if (!LIVE) return showToast('📤 Отправлено в чат (демо)');
-  try { await gApi('/stk/inline_send', 'POST', { id: q.qid, query_id: tg.initDataUnsafe.query_id }); try { tg.HapticFeedback?.notificationOccurred('success'); } catch (e) {} tg.close(); }
-  catch (e) { showToast(e.message); }
+  try { tg.HapticFeedback?.impactOccurred('light'); } catch (e) {}
+  if (tg.initDataUnsafe?.query_id) {
+    try { await gApi('/stk/inline_send', 'POST', { id: q.qid, query_id: tg.initDataUnsafe.query_id }); tg.close(); return; }
+    catch (e) {}
+  }
+  // Как в Quotly: возвращаемся в тот же чат, в инлайн-панели будет этот стикер — нажать, и он отправится
+  try { tg.switchInlineQuery('stk ' + q.qid); }
+  catch (e) { showToast('Обновите Telegram, чтобы отправлять стикеры из архива'); }
 }
 async function stSend(id, file) {
   const q = ST.quotes.find(x => x.id === id); if (!q) return;

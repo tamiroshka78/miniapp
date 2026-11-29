@@ -2666,6 +2666,12 @@ async function stLoad() {
     b.innerHTML = '<div class="st-empty">Загрузка…</div>';
     try { await stBoot(); await stFetch(); } catch (e) { b.innerHTML = '<div class="st-empty">Не удалось загрузить: ' + escHtml(e.message) + '</div>'; return; }
   }
+  const wantChat = new URLSearchParams(location.search).get('chat');   // открыто из инлайн-панели конкретной группы
+  if (wantChat && !window.ST_CHAT_DONE) {
+    window.ST_CHAT_DONE = true;
+    const gi = ST.groups.findIndex(g => String(g.id) === wantChat);
+    if (gi >= 0 && gi !== ST.gid) { ST.gid = gi; try { await stFetch(); } catch (e) {} }
+  }
   if (window.ST_DEEP) {
     const id = window.ST_DEEP; window.ST_DEEP = null;
     try { const r = await gApi('/stk/quote?id=' + id), i = ST.groups.findIndex(g => g.id === r.gid);

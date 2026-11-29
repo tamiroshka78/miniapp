@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>LogiX</title>
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
+<script>try{var _t=localStorage.getItem("logix_theme");if(_t)document.documentElement.dataset.theme=_t}catch(e){}</script>
 <style>
 :root {
   --bg: #0d0d1a;
@@ -57,6 +58,26 @@ body { display: flex; flex-direction: column; }
   box-shadow: 0 0 12px var(--glow);
 }
 .header-icon svg { width: 16px; height: 16px; fill: none; stroke: #fff; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+
+
+/* ТЕМА: светлая / тёмная */
+:root { --stk-panel: linear-gradient(180deg, #2c4031, #233428); }
+:root[data-theme="light"] {
+  --stk-panel: linear-gradient(180deg, #e6f0da, #d5e7cd);
+  --bg: #f3f1fb; --card: #ffffff; --card2: #ebe8f7; --text: #1b1530; --subtext: #6b6890; --border: #ddd8ef; --glow: rgba(124,58,237,.22);
+  color-scheme: light;
+}
+[data-theme="light"] .header { background: rgba(255,255,255,.88); }
+[data-theme="light"] .tabs { background: rgba(255,255,255,.94); }
+[data-theme="light"] .chat-screen-header { background: rgba(255,255,255,.95); }
+[data-theme="light"] .profile-banner { background: linear-gradient(180deg, #e4d9ff 0%, var(--bg) 100%); }
+.theme-anim, .theme-anim * { transition: background-color .45s ease, color .45s ease, border-color .45s ease, box-shadow .45s ease !important; }
+.header-icon { cursor: pointer; position: relative; overflow: hidden; -webkit-tap-highlight-color: transparent; transition: transform .2s; }
+.header-icon:active { transform: scale(.88) rotate(-8deg); }
+.header-icon svg { position: absolute; inset: 0; margin: auto; transition: transform .6s cubic-bezier(.2,.9,.3,1.25), opacity .35s; }
+.header-icon .i-sun { transform: translateY(26px) rotate(120deg) scale(.4); opacity: 0; }
+[data-theme="light"] .header-icon .i-sun { transform: none; opacity: 1; }
+[data-theme="light"] .header-icon .i-moon { transform: translateY(-26px) rotate(-120deg) scale(.4); opacity: 0; }
 
 /* CONTENT */
 .content { flex: 1; overflow-y: auto; padding-bottom: 72px; position: relative; }
@@ -779,14 +800,131 @@ body { display: flex; flex-direction: column; }
 @keyframes gwDot { 0%, 100% { opacity: .25; transform: scale(.8); } 50% { opacity: 1; transform: scale(1.15); } }
 /* кнопка звука в игре */
 .snd-btn { position: absolute; top: 8px; left: 12px; z-index: 5; width: 30px; height: 30px; border-radius: 10px; border: 1px solid var(--border); background: var(--card2); color: var(--text); font-size: 15px; line-height: 1; cursor: pointer; display: none; align-items: center; justify-content: center; padding: 0; }
+/* ══ СТИКЕРЫ (/l) ══ */
+.tab span { font-size: 9.5px; letter-spacing: -.2px; }
+.st-grp { margin: 12px 14px 0; background: var(--card); border: 1px solid var(--border); border-radius: 18px; padding: 12px 14px; display: flex; gap: 12px; align-items: center; }
+.st-ava { width: 36px; height: 36px; border-radius: 50%; flex-shrink: 0; display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 14px; color: #fff; }
+.st-grp b { font-size: 14px; display: block; } .st-grp small { color: var(--subtext); font-size: 12px; }
+.st-help { margin: 10px 14px 0; padding: 10px 12px; border-radius: 14px; font-size: 12px; color: var(--subtext); line-height: 1.5; background: rgba(124,58,237,.1); border: 1px dashed rgba(168,85,247,.4); }
+.st-help code { color: var(--primary2); font-weight: 700; background: rgba(124,58,237,.18); padding: 1px 6px; border-radius: 6px; }
+.st-nav, .st-chips { display: flex; gap: 8px; padding: 12px 14px 4px; overflow-x: auto; }
+.st-chip { flex-shrink: 0; border: 1px solid var(--border); background: var(--card2); color: var(--text); border-radius: 12px; padding: 8px 14px; font: 600 13px inherit; font-family: inherit; cursor: pointer; }
+.st-chip.on { background: linear-gradient(135deg, var(--primary), var(--primary2)); border-color: transparent; box-shadow: 0 4px 14px var(--glow); }
+.st-search { margin: 8px 14px 0; width: calc(100% - 28px); background: var(--card); border: 1px solid var(--border); color: var(--text); border-radius: 14px; padding: 11px 14px; font-size: 14px; outline: none; font-family: inherit; }
+.st-search:focus { border-color: var(--primary2); }
+.st-stars { display: flex; justify-content: space-around; align-items: flex-end; margin: 12px 14px 0; background: var(--card); border: 1px solid var(--border); border-radius: 18px; padding: 12px 8px; text-align: center; font-size: 12px; }
+.st-stars .st-ava { margin: 0 auto 4px; } .st-stars small { color: var(--subtext); display: block; }
+.st-card { margin: 12px 14px 0; background: var(--card); border: 1px solid var(--border); border-radius: 20px; padding: 12px; cursor: pointer; transition: transform .1s; }
+.st-card:active { transform: scale(.985); }
+.st-meta { display: flex; justify-content: space-between; font-size: 12px; color: var(--subtext); margin: 0 2px 8px; }
+.st-foot { display: flex; align-items: center; gap: 8px; margin-top: 10px; }
+.st-vote { border: 1px solid var(--border); background: var(--card2); color: var(--subtext); border-radius: 10px; padding: 6px 12px; font: 700 13px inherit; font-family: inherit; cursor: pointer; }
+.st-vote.up.on { color: var(--success); border-color: var(--success); } .st-vote.dn.on { color: var(--danger); border-color: var(--danger); }
+.st-open { margin-left: auto; color: var(--primary2); font-size: 13px; font-weight: 700; }
+.stk { border-radius: 16px; padding: 12px; background: linear-gradient(135deg, rgba(124,58,237,.14), rgba(6,182,212,.1)); display: flex; flex-direction: column; align-items: flex-start; gap: 4px; }
+.stk .b { max-width: 92%; padding: 8px 12px; border-radius: 14px; font-size: 14px; line-height: 1.35; color: #fff; word-break: break-word; box-shadow: 0 2px 8px rgba(0,0,0,.35); }
+.stk.glass .b { border: 1px solid rgba(255,255,255,.14); backdrop-filter: blur(8px); }
+.stk.classic .b { border-radius: 8px; box-shadow: none; }
+.stk .n { font-size: 12.5px; font-weight: 800; margin-bottom: 2px; display: flex; gap: 8px; align-items: center; }
+.stk .r { font-size: 10px; font-weight: 600; color: rgba(255,255,255,.7); background: rgba(255,255,255,.14); border-radius: 6px; padding: 1px 6px; }
+.stk .rep { border-left: 2px solid var(--primary2); padding-left: 8px; font-size: 12px; color: rgba(255,255,255,.65); margin-bottom: 4px; }
+.stk .vid { width: 190px; height: 110px; border-radius: 10px; background: #000 radial-gradient(circle,#334 0,#000 80%); display: flex; align-items: center; justify-content: center; font-size: 30px; }
+.st-ov { position: fixed; inset: 0; background: rgba(0,0,0,.6); z-index: 200; display: none; align-items: flex-end; }
+.st-ov.open { display: flex; }
+.st-sh { width: 100%; max-height: 88%; overflow-y: auto; background: var(--card); border-radius: 24px 24px 0 0; padding: 16px 16px calc(20px + env(safe-area-inset-bottom, 0px)); animation: pageIn .25s; }
+.st-acts { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 12px 0; }
+.st-act { background: var(--card2); border: 1px solid var(--border); color: var(--text); border-radius: 14px; padding: 12px 4px; font: 600 12px inherit; font-family: inherit; cursor: pointer; display: flex; flex-direction: column; gap: 4px; align-items: center; }
+.st-act span { font-size: 20px; } .st-act:active { transform: scale(.95); }
+.st-row { display: flex; justify-content: space-between; padding: 10px 2px; border-bottom: 1px solid var(--border); font-size: 13px; color: var(--subtext); }
+.st-row b { color: var(--text); font-weight: 600; }
+.st-sec { margin: 16px 14px 8px; font-size: 13px; font-weight: 800; letter-spacing: .5px; text-transform: uppercase; color: var(--subtext); }
+.st-set { margin: 0 14px; background: var(--card); border: 1px solid var(--border); border-radius: 18px; padding: 4px 14px; }
+.st-line { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 0; border-bottom: 1px solid var(--border); font-size: 14px; }
+.st-line:last-child { border: 0; } .st-line small { display: block; color: var(--subtext); font-size: 11.5px; margin-top: 2px; }
+.st-sw { width: 46px; height: 26px; flex-shrink: 0; border-radius: 13px; background: var(--border); position: relative; cursor: pointer; transition: background .2s; }
+.st-sw::after { content: ''; position: absolute; top: 3px; left: 3px; width: 20px; height: 20px; border-radius: 50%; background: #fff; transition: transform .2s; }
+.st-sw.on { background: var(--primary); } .st-sw.on::after { transform: translateX(20px); }
+.st-colors { display: flex; flex-wrap: wrap; gap: 10px; padding: 12px 0; }
+.st-col { width: 38px; height: 38px; border-radius: 12px; cursor: pointer; border: 2px solid transparent; }
+.st-col.on { border-color: #fff; }
+.st-opt { display: flex; gap: 4px; background: var(--card2); border-radius: 12px; padding: 3px; }
+.st-opt button { border: 0; background: none; color: var(--subtext); padding: 7px 12px; border-radius: 10px; font: 600 12px inherit; font-family: inherit; cursor: pointer; }
+.st-opt button.on { background: var(--primary); color: #fff; }
+.st-q { margin: 14px 14px 0; }
+.st-score { display: flex; justify-content: space-between; margin: 14px 14px 0; font-size: 22px; font-weight: 800; }
+.st-score small { font-size: 12px; color: var(--subtext); font-weight: 600; display: block; }
+.st-ans { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 12px 14px 0; }
+.st-an { display: flex; align-items: center; gap: 8px; background: var(--card); border: 1px solid var(--border); color: var(--text); border-radius: 14px; padding: 10px; font: 700 13px inherit; font-family: inherit; cursor: pointer; }
+.st-an.ok { background: rgba(34,197,94,.2); border-color: var(--success); } .st-an.bad { background: rgba(239,68,68,.2); border-color: var(--danger); }
+.st-empty { text-align: center; color: var(--subtext); padding: 40px 20px; font-size: 14px; }
+.stk { gap: 8px; }
+.stk .g { display: flex; gap: 6px; align-items: flex-end; max-width: 100%; }
+.stk .col { display: flex; flex-direction: column; gap: 3px; align-items: flex-start; min-width: 0; }
+.av { border-radius: 50%; flex-shrink: 0; display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 13px; color: #fff; object-fit: cover; }
+.stk .more { font-size: 11px; color: var(--subtext); padding-left: 36px; }
+.stk.part-whole .b { width: 100%; max-width: 100%; }
+.stk.part-whole .col, .stk.part-whole .g { width: 100%; }
+.stk.part-plain .b { box-shadow: none; border: 0; padding: 4px 8px; }
+.st-small { font-size: 12px; color: var(--subtext); margin: 0 14px 4px; }
+.st-badge { font-size: 12px; padding: 7px 12px; border-radius: 12px; border: 1px dashed var(--border); color: var(--subtext); }
+.st-badge.on { border: 1px solid var(--primary2); color: var(--text); background: rgba(124,58,237,.18); }
+.st-mini { flex-shrink: 0; width: 150px; background: var(--card2); border: 1px solid var(--border); border-radius: 14px; padding: 10px; font-size: 13px; cursor: pointer; }
+.st-mini small { display: block; margin-top: 6px; color: var(--subtext); font-size: 11px; }
+.st-score small { display: block; }
+/* имя в одну строку */
+.stk .b { width: max-content; max-width: 100%; }
+.stk .col { max-width: calc(100% - 36px); }
+.stk .n { flex-wrap: nowrap; min-width: 0; }
+.stk .nm { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+.stk .r { white-space: nowrap; flex-shrink: 0; }
+/* анимации */
+@keyframes upIn { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+@keyframes bPop { 0% { opacity: 0; transform: translateY(10px) scale(.9); } 100% { opacity: 1; transform: none; } }
+@keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+@keyframes sheetUp { from { transform: translateY(60px); opacity: 0; } to { transform: none; opacity: 1; } }
+@keyframes bump { 0% { transform: scale(1); } 40% { transform: scale(1.3) rotate(-4deg); } 100% { transform: scale(1); } }
+@keyframes shake { 0%,100% { transform: none; } 20% { transform: translateX(-7px); } 40% { transform: translateX(7px); } 60% { transform: translateX(-4px); } 80% { transform: translateX(4px); } }
+@keyframes okPulse { 0% { box-shadow: 0 0 0 0 rgba(34,197,94,.6); transform: scale(1); } 40% { transform: scale(1.05); } 100% { box-shadow: 0 0 0 14px rgba(34,197,94,0); transform: scale(1); } }
+@keyframes bar { from { transform: scaleY(0); } to { transform: scaleY(1); } }
+#st-body.fx > * { animation: upIn .42s cubic-bezier(.2,.8,.3,1) both; }
+#st-body.fx > *:nth-child(2) { animation-delay: .05s; } #st-body.fx > *:nth-child(3) { animation-delay: .1s; }
+#st-body.fx > *:nth-child(4) { animation-delay: .15s; } #st-body.fx > *:nth-child(5) { animation-delay: .2s; }
+#st-body.fx > *:nth-child(n+6) { animation-delay: .25s; }
+.st-card.st-in { animation: upIn .45s cubic-bezier(.2,.8,.3,1) both; animation-delay: calc(var(--i, 0) * 60ms); }
+.stk.fx .g { animation: bPop .45s cubic-bezier(.2,.9,.3,1.25) both; animation-delay: calc(var(--k, 0) * 110ms + 120ms); transform-origin: left bottom; }
+.st-ov.open { animation: fadeIn .2s; }
+.st-ov.open .st-sh { animation: sheetUp .38s cubic-bezier(.2,.9,.3,1); }
+.st-vote.bump { animation: bump .35s; }
+.st-vote, .st-chip, .st-act, .st-an, .st-card, .st-grp { transition: transform .15s, background .2s, border-color .2s, box-shadow .2s; }
+.st-chip:active, .st-vote:active, .st-an:active { transform: scale(.93); }
+.st-grp:active { transform: scale(.985); }
+.st-an:active { transform: scale(.96); }
+.st-an.ok { animation: okPulse .6s; } .st-an.bad { animation: shake .45s; }
+.st-badge.on { background-image: linear-gradient(110deg, transparent 30%, rgba(255,255,255,.18) 50%, transparent 70%); background-size: 250% 100%; animation: shine 2.8s ease-in-out 1; }
+@keyframes shine { from { background-position: 150% 0; } to { background-position: -50% 0; } }
+.st-score > div:first-child { animation: bump .5s; }
+.st-sw::after { transition: transform .25s cubic-bezier(.3,1.4,.5,1); }
+@media (prefers-reduced-motion: reduce) { #st-body.fx > *, .st-card.st-in, .stk.fx .g, .st-ov.open, .st-ov.open .st-sh, .st-an, .st-badge.on { animation: none !important; } }
+.st-conf { position: absolute; top: -50px; animation: confFall linear forwards; }
+@keyframes confFall { to { transform: translateY(115vh) rotate(var(--r, 360deg)); } }
+/* игра: плавные переходы без перерисовки страницы */
+#st-gbox { transition: opacity .2s ease, transform .2s ease; }
+#st-gbox.st-out { opacity: 0; transform: translateY(-8px); }
+#st-gbox.st-in { animation: upIn .4s cubic-bezier(.2,.8,.3,1) both; }
+.st-score > div:first-child { animation: none; }
+.st-score.win > div:first-child { animation: bump .5s; }
+.st-score div { transition: color .3s; }
+.stk { box-shadow: inset 0 0 0 1px rgba(255,255,255,.04); }
+@media (prefers-reduced-motion: reduce) { #st-gbox, #st-gbox.st-in { animation: none !important; transition: none; } }
 </style>
 </head>
 <body>
 
 <div class="header">
   <div class="header-title">LogiX</div>
-  <div class="header-icon">
-    <svg viewBox="0 0 24 24"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+  <div class="header-icon" id="theme-btn" role="button" aria-label="Сменить тему" onclick="toggleTheme()">
+    <svg class="i-moon" viewBox="0 0 24 24"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
+    <svg class="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
   </div>
 </div>
 
@@ -1049,6 +1187,11 @@ body { display: flex; flex-direction: column; }
     <div id="stats-games"></div>
   </div>
 
+  <!-- СТИКЕРЫ -->
+  <div class="page" id="page-stickers">
+    <div id="st-hd"></div><div id="st-body"></div>
+  </div>
+
 </div><!-- /content -->
 
 <!-- TABS -->
@@ -1072,6 +1215,10 @@ body { display: flex; flex-direction: column; }
   <div class="tab" id="tab-stats" onclick="switchTab('stats')">
     <svg viewBox="0 0 24 24" fill="currentColor"><path d="M5 9.2h3V19H5zM10.6 5h2.8v14h-2.8zm5.6 8H19v6h-2.8z"/></svg>
     <span>Статистика</span>
+  </div>
+  <div class="tab" id="tab-stickers" onclick="switchTab('stickers')">
+    <svg viewBox="0 0 24 24" fill="currentColor"><path d="M21 11V5c0-1.1-.9-2-2-2H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h6l10-10zm-9 8.5V13h6.5L12 19.5z"/></svg>
+    <span>Стикеры</span>
   </div>
   <div class="tab" id="tab-settings" onclick="switchTab('settings')">
     <svg viewBox="0 0 24 24" fill="currentColor"><path d="M19.14 12.94c.04-.3.06-.61.06-.94 0-.32-.02-.64-.07-.94l2.03-1.58a.49.49 0 0 0 .12-.61l-1.92-3.32a.488.488 0 0 0-.59-.22l-2.39.96c-.5-.38-1.03-.7-1.62-.94l-.36-2.54a.484.484 0 0 0-.48-.41h-3.84c-.24 0-.43.17-.47.41l-.36 2.54c-.59.24-1.13.57-1.62.94l-2.39-.96a.488.488 0 0 0-.59.22l-1.92 3.32a.49.49 0 0 0 .12.61l2.03 1.58c-.05.3-.07.62-.07.94s.02.64.07.94l-2.03 1.58a.49.49 0 0 0-.12.61l1.92 3.32c.12.22.37.29.59.22l2.39-.96c.5.38 1.03.7 1.62.94l.36 2.54c.05.24.24.41.48.41h3.84c.24 0 .44-.17.47-.41l.36-2.54c.59-.24 1.13-.56 1.62-.94l2.39.96c.22.08.47 0 .59-.22l1.92-3.32a.49.49 0 0 0-.12-.61l-2.01-1.58zM12 15.6c-1.98 0-3.6-1.62-3.6-3.6s1.62-3.6 3.6-3.6 3.6 1.62 3.6 3.6-1.62 3.6-3.6 3.6z"/></svg>
@@ -1108,6 +1255,8 @@ body { display: flex; flex-direction: column; }
   </div>
 </div>
 
+<div class="st-ov" id="st-ov" onclick="if(event.target===this)stClose()"><div class="st-sh" id="st-sh"></div></div>
+
 <div class="toast" id="toast"></div>
 
 <script>
@@ -1135,7 +1284,20 @@ let chatsLoaded   = false;
 let trialUsed     = false;
 
 // ─── INIT ─────────────────────────────────────────────────
+function applyTheme(t, anim) {
+  const r = document.documentElement;
+  if (anim) { r.classList.add('theme-anim'); setTimeout(() => r.classList.remove('theme-anim'), 550); }
+  r.dataset.theme = t;
+  try { localStorage.setItem('logix_theme', t); } catch (e) {}
+  try { const c = t === 'light' ? '#f3f1fb' : '#0d0d1a'; tg?.setHeaderColor?.(c); tg?.setBackgroundColor?.(c); tg?.setBottomBarColor?.(c); } catch (e) {}
+}
+function toggleTheme() {
+  applyTheme(document.documentElement.dataset.theme === 'light' ? 'dark' : 'light', true);
+  try { tg?.HapticFeedback?.impactOccurred('light'); } catch (e) {}
+}
+
 async function init() {
+  applyTheme(document.documentElement.dataset.theme === 'light' ? 'light' : 'dark');
   const user = tg?.initDataUnsafe?.user;
 
   if (user) {
@@ -1617,6 +1779,7 @@ function switchTab(tab, skipLoad) {
   }
   if (tab === 'game' && !skipLoad) { G ? (gRender(), gStartPoll()) : loadActiveGame(); }
   if (tab === 'stats') loadStats();
+  if (tab === 'stickers') stLoad();
 }
 
 // ─── PLAN SELECTION ───────────────────────────────────────
@@ -2401,7 +2564,323 @@ async function loadStats() {
 // переход по ссылке-приглашению (startapp=<id игры>)
 function handleStartParam() {
   const gid = tg?.initDataUnsafe?.start_param || new URLSearchParams(location.search).get('game');
+  if (gid === 'stickers') { switchTab('stickers'); return; }
+  if (/^q\d+$/.test(gid || '')) { window.ST_DEEP = +gid.slice(1); switchTab('stickers'); return; }
   if (gid) { switchTab('game', true); openGame(gid, true); }
+}
+
+// ─── СТИКЕРЫ (/l) ─────────────────────────────────────────
+// ДЕМО-РЕЖИМ. Для привязки к боту заменить заглушки на gApi():
+//   GET /stk/groups · GET /stk/list?gid=&sort=&period=&q= · GET /stk/me?gid=
+//   POST /stk/vote {id,v} · /stk/send {id} · /stk/delete {id} · /stk/settings {...}
+// Теги: kind = owner (фиолетовый) | admin (зелёный) | tag (свой цвет c из группы)
+let ME = 'Scrooge McDuck', MEID = null;
+const LIVE = !!tg?.initData;
+const STA = {
+  'Scrooge McDuck': { c: '#fb923c' },
+  'ritiss': { c: '#2dd4bf', tag: { t: 'Королева', kind: 'tag', c: '#2dd4bf' } },
+  'ALEKSANDR': { c: '#60a5fa', tag: { t: 'владелец', kind: 'owner' } },
+  'Seettefy': { c: '#38bdf8', tag: { t: 'админ', kind: 'admin' } },
+  'Дмитрий': { c: '#f87171', tag: { t: 'брат рыжей', kind: 'tag', c: '#f87171' } },
+  'Alexandr': { c: '#a78bfa', tag: { t: 'сын рыжей', kind: 'tag', c: '#facc15' } },
+  'dammaker': { c: '#e5e7eb' }
+}; // ava: 'https://...' — фото профиля, если есть (иначе буква)
+const TAGC = { owner: '#a855f7', admin: '#22c55e' };
+const ST_COLORS = ['#2a2140', '#1b2433', '#10333a', '#143323', '#3a3012', '#3b2412', '#3d1a22', '#3a1a38', '#16181d', '#ffffff'];
+const ST_EMO = ['💜', '🔥', '😎', '🤣', '✨', '🥹', '🤔', '💀'];
+const ST_DEF = { color: '#2a2140', grad: true, look: 'glass', fmt: 'sticker', pic: 'pattern', part: 'framed', role: true, reply: false, media: false, crop: false, topic: false, hide: false, fwd: true, emo: '💜', emoSt: 'Apple' };
+let stStyle = { ...ST_DEF };
+try { Object.assign(stStyle, JSON.parse(localStorage.getItem('logix_stk') || '{}')); } catch (e) {}
+const Q = (id, g, ago, by, up, down, msgs) => ({ id, g, ago, by, up, down, my: 0, msgs });
+const ST = {
+  view: 'feed', sub: 'all', sort: 'top', per: 'week', q: '', hall: false, gid: 0, streak: 0, best: 0, skip: 1, g: null, arch: null,
+  groups: [{ n: 'ЧАТ 💬 GIFTS Telegram', m: 1249, c: '#7c3aed' }, { n: 'Рабочий чат', m: 34, c: '#06b6d4' }, { n: 'Друзья 🍻', m: 8, c: '#f59e0b' }],
+  quotes: [
+    Q(163, 0, '2 мин назад', 'self-quote', 0, 0, [{ a: ME, media: 1 }]),
+    Q(161, 0, '52 мин назад', 'ritiss', 1, 1, [{ a: 'ritiss', t: 'Снюс' }]),
+    Q(160, 0, '18 ч назад', 'ritiss', 1, 1, [{ a: 'ritiss', t: 'Юрочка' }, { a: 'ritiss', t: 'Жди меня' }, { a: 'ritiss', t: 'Скоро встретимся' }]),
+    Q(135, 0, '2 дня назад', 'ritiss', 6, 0, [{ a: 'ritiss', t: 'Офигеть' }, { a: 'Seettefy', t: 'Я всё-таки обновил айфон до последней версии' }, { a: 'Alexandr', t: 'Вроде норм' }, { a: 'ritiss', t: 'Я тоже' }]),
+    Q(128, 0, '3 дня назад', 'ALEKSANDR', 4, 0, [{ a: 'Дмитрий', t: 'Он писюн показывал' }, { a: 'Дмитрий', t: 'Не показывал' }, { a: 'Дмитрий', t: 'Показывал' }]),
+    Q(52, 0, '2 нед. назад', 'ALEKSANDR', 8, 0, [{ a: 'Alexandr', t: 'У меня из письки кровь', rep: 'ritiss: Офигеть' }]),
+    Q(21, 0, '26 дней назад', 'ritiss', 4, 0, [{ a: 'ALEKSANDR', t: 'Да' }, { a: 'ALEKSANDR', t: 'Не пиши больше мне' }]),
+    Q(9, 1, 'вчера', 'ALEKSANDR', 3, 0, [{ a: 'Seettefy', t: 'Дедлайн перенесли на пятницу' }]),
+    Q(8, 1, '3 дня назад', ME, 2, 1, [{ a: ME, t: 'Это не баг, это фича' }]),
+    Q(4, 2, '5 дней назад', ME, 5, 0, [{ a: 'dammaker', t: 'Кто забронировал шашлык?' }, { a: ME, t: 'Я думал, это ты' }])
+  ]
+};
+if (LIVE) { ST.groups = []; ST.quotes = []; ST.ready = false; ST.board = []; }
+const stQ = () => ST.quotes.filter(q => q.g === ST.gid);
+const stG = () => ST.groups[ST.gid];
+const stFrame = s => s.fmt !== 'image' ? 'var(--stk-panel)' : ({ pattern: 'repeating-linear-gradient(45deg,rgba(255,255,255,.05) 0 10px,transparent 10px 20px),#1f2e22', gradient: 'linear-gradient(135deg,#7c3aed,#06b6d4)', aurora: 'radial-gradient(circle at 20% 20%,#22c55e99,transparent 50%),radial-gradient(circle at 80% 70%,#a855f799,transparent 55%),#0d1b2a' })[s.pic];
+const stBg = s => s.grad ? `linear-gradient(180deg,color-mix(in srgb,${s.color} 78%,#fff),${s.color})` : s.color;
+const stTxt = s => s.color === '#ffffff' ? '#111' : '#fff';
+const stRes = s => ({ ...s });
+
+function stAva(n, sz = 30, extra = '') {
+  const m = STA[n], st = `width:${sz}px;height:${sz}px;font-size:${Math.round(sz * .42)}px;${extra}`;
+  if (!m) return `<div class="av" style="${st};background:#4c1d95">?</div>`;
+  const img = m.ava ? `<img src="${escHtml(m.ava)}" style="position:absolute;inset:0;width:100%;height:100%;border-radius:50%;object-fit:cover" onerror="this.remove()">` : '';
+  return `<div class="av" style="${st};background:${m.c};position:relative">${escHtml(n[0].toUpperCase())}${img}</div>`;
+}
+function stBadge(t) {
+  if (!t) return '';
+  const c = t.c || TAGC[t.kind];
+  return `<span class="r" style="color:${c};background:color-mix(in srgb,${c} 22%,transparent)">${escHtml(t.t)}</span>`;
+}
+function stBubbles(q, s = stStyle, o = {}) {
+  const gr = [];
+  q.msgs.slice(0, o.max || 99).forEach(m => { const l = gr[gr.length - 1]; l && l.a === m.a ? l.m.push(m) : gr.push({ a: m.a, m: [m] }); });
+  const h = gr.map((g, gi) => {
+    const meta = STA[g.a] || { c: '#a78bfa' };
+    const col = g.m.map((m, i) => {
+      const nm = i === 0 && !o.hide ? `<div class="n" style="color:${meta.c}"><span class="nm">${escHtml(g.a)}</span>${s.role ? stBadge(meta.tag) : ''}</div>` : '';
+      const body = (s.reply && m.rep ? `<div class="rep">${escHtml(m.rep)}</div>` : '') + (m.media ? '<div class="vid">▶️</div>' : escHtml(m.t));
+      return `<div class="b" style="background:${s.part === 'plain' ? 'transparent' : stBg(s)};color:${s.part === 'plain' ? 'var(--text)' : stTxt(s)}">${nm}${body}</div>`;
+    }).join('');
+    return `<div class="g" style="--k:${gi}">${stAva(o.hide ? '?' : g.a)}<div class="col">${col}</div></div>`;
+  }).join('');
+  const more = o.max && q.msgs.length > o.max ? `<div class="more">ещё ${q.msgs.length - o.max} сообщ.</div>` : '';
+  return `<div class="stk ${s.look} part-${s.part}${ST.fx ? ' fx' : ''}" style="background:${stFrame(s)}">${h}${more}${s.topic ? '<div class="more"># Флуд</div>' : ''}</div>`;
+}
+
+// ── Навигация
+function stAgo(ts) { const d = Date.now() / 1000 - ts; if (d < 60) return 'только что'; if (d < 3600) return Math.floor(d / 60) + ' мин назад'; if (d < 86400) return Math.floor(d / 3600) + ' ч назад'; if (d < 604800) return Math.floor(d / 86400) + ' дн. назад'; return Math.floor(d / 604800) + ' нед. назад'; }
+async function stBoot() {
+  const r = await gApi('/stk/groups'), pal = ['#7c3aed', '#06b6d4', '#f59e0b', '#22c55e', '#ec4899'];
+  ME = r.me.name; MEID = r.me.id; Object.assign(stStyle, r.settings);
+  STA[ME] = { c: '#7c3aed', ava: `${API_URL}/stk/ava?u=${MEID}` };
+  ST.groups = r.groups.map((g, i) => ({ id: g.id, n: g.title, m: g.members, c: pal[i % 5] }));
+  ST.gid = Math.min(ST.gid, ST.groups.length - 1); ST.ready = true;
+}
+async function stFetch() {
+  const g = ST.groups[ST.gid]; if (!g) return;
+  const r = await gApi('/stk/list?gid=' + g.id);
+  ST.board = r.board || []; ST.best = Math.max(ST.best, r.best || 0); ST.arch = null;
+  ST.quotes = r.quotes.map(q => { q.g = ST.gid; q.ago = stAgo(q.ts); q.msgs.forEach(m => { STA[m.a] = { c: m.c || '#a78bfa', tag: m.tag, ava: m.aid ? `${API_URL}/stk/ava?u=${m.aid}` : null }; }); return q; });
+}
+async function stLoad() {
+  if (!LIVE) return stNav();
+  const b = document.getElementById('st-body');
+  if (!ST.ready) {
+    b.innerHTML = '<div class="st-empty">Загрузка…</div>';
+    try { await stBoot(); await stFetch(); } catch (e) { b.innerHTML = '<div class="st-empty">Не удалось загрузить: ' + escHtml(e.message) + '</div>'; return; }
+  }
+  if (window.ST_DEEP) {
+    const id = window.ST_DEEP; window.ST_DEEP = null;
+    try { const r = await gApi('/stk/quote?id=' + id), i = ST.groups.findIndex(g => g.id === r.gid);
+      if (i >= 0) { ST.gid = i; await stFetch(); stNav('feed', 'all'); const q = ST.quotes.find(x => x.qid === id); if (q) stOpen(q.id); return; } } catch (e) {}
+  }
+  stNav();
+}
+async function stPickGroup(i) { ST.gid = i; ST.sub = 'all'; ST.view = 'feed'; try { await stFetch(); } catch (e) { showToast(e.message); } stNav('feed'); }
+const isMine = m => LIVE ? m.aid === MEID : m.a === ME;
+function stAuthors() { return [...new Set(stQ().flatMap(q => q.msgs.filter(m => !LIVE || m.aid).map(m => m.a)))]; }
+function stStars(all, full) {
+  if (!LIVE) return [['ritiss', 37], ['Alexandr', 36], ['dammaker', 29], ['ALEKSANDR', 21], ['Дмитрий', 17]];
+  const now = Date.now() / 1000, sc = {};
+  stQ().forEach(q => { if (!all && now - q.ts > 604800) return; const m = q.msgs[0]; if (!m.aid) return; sc[m.a] = (sc[m.a] || 0) + Math.max(0, q.up - q.down); });
+  const l = Object.entries(sc).sort((a, b) => b[1] - a[1]); return full ? l : l.slice(0, 5);
+}
+function stHours(mine) { const h = Array(24).fill(0); if (!LIVE) { h[18] = 6; h[23] = 2; return h; } mine.forEach(q => h[new Date(q.ts * 1000).getHours()]++); return h; }
+function stConfetti() {
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const box = document.createElement('div'); box.style.cssText = 'position:fixed;inset:0;pointer-events:none;z-index:400;overflow:hidden';
+  for (let i = 0; i < 34; i++) {
+    const s = document.createElement('span'); s.className = 'st-conf'; s.textContent = i % 2 ? '🥳' : '🎉';
+    s.style.cssText = `left:${Math.random() * 100}%;animation-duration:${.8 + Math.random() * .9}s;animation-delay:${Math.random() * .35}s;font-size:${20 + Math.random() * 16}px;--r:${(Math.random() - .5) * 720}deg`;
+    box.appendChild(s);
+  }
+  document.body.appendChild(box); setTimeout(() => box.remove(), 2400);
+}
+function stFx() { const b = document.getElementById('st-body'); if (!b.classList) return; b.classList.remove('fx'); void b.offsetWidth; b.classList.add('fx'); }
+function stBump(id) { document.querySelectorAll('[data-v="' + id + '"].on').forEach(b => b.classList.add('bump')); }
+function stNav(v, sub, quiet) {
+  ST.fx = !quiet; if (v) ST.view = v; if (sub) ST.sub = sub;
+  const g = stG() || { n: 'Нет групп', m: 0, c: '#7c3aed' }, n = stQ().length;
+  document.getElementById('st-hd').innerHTML = `
+    <div class="st-grp" onclick="stNav('groups')" style="cursor:pointer"><div class="st-ava" style="background:${g.c}">${escHtml(g.n[0])}</div>
+      <div style="flex:1"><b>${escHtml(g.n)}</b><small>${n} стикеров · ${g.m.toLocaleString('ru')} участников</small></div><span style="color:var(--subtext);font-size:20px">›</span></div>
+    ${ST.view === 'groups' ? '' : `<div class="st-help">В группе ответьте на сообщение командой <code>/l</code> — бот сделает стикер. <code>/l 5</code> — из 5 сообщений подряд.</div>
+    <div class="st-nav">${[['feed', '📚 Лента'], ['game', '🎯 Кто сказал?'], ['style', '🎨 Стиль']].map(([k, l]) => `<button class="st-chip ${ST.view === k ? 'on' : ''}" onclick="stNav('${k}')">${l}</button>`).join('')}</div>
+    ${ST.view === 'feed' ? `<div class="st-nav" style="padding-top:0">${[['me', '👤 Я'], ['all', '👥 Все']].map(([k, l]) => `<button class="st-chip ${ST.sub === k ? 'on' : ''}" onclick="stNav('feed','${k}')">${l}</button>`).join('')}</div>` : ''}`}`;
+  ({ feed: () => ST.sub === 'me' ? stMe() : stFeed(), game: stGame, style: stStyleView, groups: stGroups })[ST.view]();
+  if (ST.fx) stFx(); ST.fx = 0;
+}
+
+// ── Мои группы
+function stGroups() {
+  document.getElementById('st-body').innerHTML = `<div class="st-sec">Мои группы</div><div class="st-small">${ST.groups.length} групп · ${ST.quotes.length} стикеров</div>` +
+    ST.groups.map((g, i) => `<div class="st-grp" style="cursor:pointer;${i === ST.gid ? 'border-color:var(--primary2)' : ''}" onclick="stPickGroup(${i})"><div class="st-ava" style="background:${g.c}">${escHtml(g.n[0])}</div>
+      <div style="flex:1"><b>${escHtml(g.n)}</b><small>${ST.quotes.filter(q => q.g === i).length} стикеров · ${g.m.toLocaleString('ru')} участников</small></div><span style="color:var(--subtext);font-size:20px">›</span></div>`).join('') +
+    `<div class="st-help" style="display:flex;gap:12px;align-items:center;margin-top:12px"><div class="st-ava" style="background:var(--success)">+</div><div><b style="color:var(--text);font-size:14px">Добавьте бота в группу</b><br>затем ответьте <code>/l</code> на любое сообщение</div></div>`;
+}
+
+// ── Лента (Все): Сегодня + архив
+function stFeed() {
+  const arch = ST.arch && ST.arch.g === ST.gid ? ST.arch : (ST.arch = stQ().slice().sort(() => Math.random() - .5)[0]);
+  const stars = stStars(ST.hall, ST.hall);
+  const sh = ST.hall ? stars : stars.slice(0, 3), pod = !ST.hall && sh.length >= 3, ord = pod ? [sh[1], sh[0], sh[2]] : sh;
+  document.getElementById('st-body').innerHTML = `
+    ${arch ? `<div class="st-sec">Из архива</div><div class="st-card" onclick="stOpen(${arch.id})"><div class="st-meta"><span>№${arch.id} · ${arch.ago}</span><span>👍 ${arch.up}</span></div>${stBubbles(arch, stStyle, { max: 3 })}</div>` : ''}
+    <div class="st-card" style="display:flex;align-items:center;gap:12px" onclick="stNav('game')"><div class="st-ava" style="background:#ec4899;border-radius:14px;width:44px;height:44px;font-size:20px">?</div><div style="flex:1"><b>Кто сказал?</b><br><small style="color:var(--subtext)">Угадай автора цитаты</small></div><button class="g-btn" style="width:auto;margin:0;padding:9px 20px">Играть</button></div>
+    ${sh.length ? `<div class="st-sec" style="display:flex;justify-content:space-between">Звёзды недели<span style="color:var(--primary2);cursor:pointer;text-transform:none" onclick="ST.hall=!ST.hall;stFeed()">${ST.hall ? 'Свернуть' : 'Весь зал славы ›'}</span></div>
+    <div class="${pod ? 'st-stars' : 'st-set'}">${!pod ? sh.map(([n, v], i) => `<div class="st-line"><div style="display:flex;gap:10px;align-items:center"><b>${i + 1}</b>${stAva(n, 30)}${escHtml(n)}</div><b>${v} ♥</b></div>`).join('')
+      : ord.map(([n, v]) => { const i = stars.findIndex(s => s[0] === n); return `<div>${stAva(n, i === 0 ? 48 : 40)}<b>${escHtml(n)}</b><small>${v} ♥ · №${i + 1}</small></div>`; }).join('')}</div>` : ''}
+    <div class="st-sec">Все цитаты · ${stQ().length}</div>
+    <input class="st-search" placeholder="🔍 Поиск по тексту или автору" value="${escHtml(ST.q)}" oninput="ST.q=this.value;stFeedList(stSorted())">
+    <div class="st-chips">${[['top', '🏆 Топ'], ['new', '🆕 Новые'], ['rnd', '🎲 Случайные']].map(([k, t]) => `<button class="st-chip ${ST.sort === k ? 'on' : ''}" onclick="ST.sort='${k}';ST.fx=1;stFeed();ST.fx=0">${t}</button>`).join('')}
+      ${ST.sort === 'top' ? [['week', 'Неделя'], ['all', 'Всё время']].map(([k, t]) => `<button class="st-chip ${ST.per === k ? 'on' : ''}" style="background:${ST.per === k ? '#a3e635;color:#111' : ''}" onclick="ST.per='${k}';ST.fx=1;stFeed();ST.fx=0">${t}</button>`).join('') : ''}</div>
+    <div id="st-list"></div>`;
+  stFeedList(stSorted());
+}
+function stSorted() {
+  const q = ST.q.toLowerCase();
+  let l = stQ().filter(x => !q || x.msgs.some(m => (m.t || '').toLowerCase().includes(q) || m.a.toLowerCase().includes(q)));
+  if (ST.sort === 'top') { if (ST.per === 'week') l = l.filter(x => !/нед\.|дн/.test(x.ago) || /^[1-3] дн/.test(x.ago) || !/нед/.test(x.ago)); l.sort((a, b) => (b.up - b.down) - (a.up - a.down)); }
+  else if (ST.sort === 'new') l.sort((a, b) => b.id - a.id); else l.sort(() => Math.random() - .5);
+  return l;
+}
+function stFeedList(l) { document.getElementById('st-list').innerHTML = l.length ? l.map(stCard).join('') : '<div class="st-empty">' + (ST.q ? 'Ничего не найдено' : 'Пока нет стикеров 🙂<br>Ответьте <b>/l</b> на сообщение в группе или перешлите сообщения боту') + '</div>'; }
+function stCard(q, i) {
+  const ex = q.msgs.length > 3;
+  return `<div class="st-card${ST.fx ? ' st-in' : ''}" style="--i:${Math.min(i || 0, 8)}" onclick="stOpen(${q.id})"><div class="st-meta"><span>${q.msgs.length > 1 ? 'диалог · ' : ''}${q.ago}</span><span>№${q.id}</span></div>${stBubbles(q, stStyle, { max: 3 })}
+    <div class="st-foot"><button data-v="${q.id}" class="st-vote up ${q.my > 0 ? 'on' : ''}" onclick="event.stopPropagation();stVote(${q.id},1)">👍 ${q.up}</button><button data-v="${q.id}" class="st-vote dn ${q.my < 0 ? 'on' : ''}" onclick="event.stopPropagation();stVote(${q.id},-1)">👎 ${q.down}</button><span class="st-open">${ex ? 'Ещё ' + (q.msgs.length - 3) + ' ›' : 'Открыть ›'}</span></div></div>`;
+}
+function stVote(id, v) {
+  const q = ST.quotes.find(x => x.id === id); if (!q) return;
+  if (q.my === 1) q.up--; if (q.my === -1) q.down--;
+  q.my = q.my === v ? 0 : v; if (q.my === 1) q.up++; if (q.my === -1) q.down++;
+  try { tg?.HapticFeedback?.impactOccurred('light'); } catch (e) {}
+  if (LIVE && q.qid) gApi('/stk/vote', 'POST', { id: q.qid, v: q.my }).catch(e => showToast(e.message));
+  ST.view === 'feed' && ST.sub === 'all' ? stFeedList(stSorted()) : stNav(0, 0, true);
+  if (document.getElementById('st-ov').classList.contains('open')) stOpen(id, true);
+  stBump(id);
+}
+
+// ── Профиль «Я»
+function stMe() {
+  const mine = stQ().filter(q => q.msgs.some(isMine)), by = stQ().filter(q => LIVE ? q.by_id === MEID : (q.by === ME || q.by === 'self-quote'));
+  const best = mine.slice().sort((a, b) => b.up - a.up)[0];
+  const B = [['Первая цитата', mine.length, 1], ['Звезда недели', 0, 1], ['Ловец моментов', by.length, 10], ['Игрок', ST.best, 10], ['Сотня лайков', mine.reduce((s, q) => s + q.up, 0), 100], ['Ночная сова', 0, 3], ['Диалог', mine.filter(q => q.msgs.length > 1).length, 1], ['Тройка', mine.filter(q => q.msgs.length >= 3).length, 3]];
+  const hrs = stHours(mine), mx = Math.max(1, ...hrs);
+  document.getElementById('st-body').innerHTML = `<div style="display:flex;flex-direction:column;align-items:center;text-align:center;margin-top:16px">${stAva(ME, 84, 'border:3px solid #a3e635;box-sizing:border-box')}
+    <div style="font-size:20px;font-weight:800;margin-top:8px">${ME}</div><small style="color:var(--subtext)">в ${escHtml(stG().n)}</small></div>
+    <div class="st-ans" style="grid-template-columns:repeat(3,1fr)">${[[mine.length, 'меня цитировали'], [by.length, 'процитировано мной'], [LIVE ? (r => r < 0 ? '—' : '№' + (r + 1))(stStars(true, true).findIndex(x => x[0] === ME)) : '№22', 'место в группе']].map(([v, t]) => `<div class="st-an" style="flex-direction:column;gap:2px"><b style="font-size:20px">${v}</b><small style="color:var(--subtext);font-weight:500">${t}</small></div>`).join('')}</div>
+    ${best ? `<div class="st-sec">Моя лучшая цитата</div><div class="st-card" onclick="stOpen(${best.id})">${stBubbles(best, stStyle, { max: 3 })}<div class="st-foot"><span class="st-vote">👍 ${best.up}</span><span class="st-open">Открыть ›</span></div></div>` : ''}
+    <div class="st-sec" style="display:flex;justify-content:space-between">Бейджи<span>${B.filter(b => b[1] >= b[2]).length} из ${B.length}</span></div>
+    <div class="st-chips" style="flex-wrap:wrap;padding-top:0">${B.map(([t, c, m]) => `<div class="st-badge ${c >= m ? 'on' : ''}">${c >= m ? '🏅 ' : ''}${t}${c >= m ? '' : ' · ' + c + ' из ' + m}</div>`).join('')}</div>
+    <div class="st-sec">Когда меня цитируют</div><div class="st-set" style="padding:14px"><div style="display:flex;align-items:flex-end;gap:3px;height:80px">${hrs.map(v => `<div style="flex:1;height:${v ? v / mx * 100 : 4}%;border-radius:3px;background:${v ? '#a3e635' : 'var(--border)'}"></div>`).join('')}</div>
+      <div style="display:flex;justify-content:space-between;font-size:11px;color:var(--subtext);margin-top:6px"><span>00:00</span><span>12:00</span><span>23:00</span></div><div style="margin-top:8px;font-size:13px">Чаще всего около ${String(hrs.indexOf(Math.max(...hrs))).padStart(2, '0')}:00</div></div>
+    <div class="st-sec">Мои стикеры</div>${mine.map(stCard).join('') || '<div class="st-empty">Пока пусто</div>'}`;
+}
+
+// ── Шторка стикера
+function stOpen(id, quiet) {
+  ST.fx = !quiet;
+  const q = ST.quotes.find(x => x.id === id); if (!q) return;
+  const more = stQ().filter(x => x.id !== id).slice(0, 4), a = q.msgs[0].a;
+  document.getElementById('st-sh').innerHTML = `<div class="modal-handle" style="margin:0 auto 12px"></div>
+    <div class="st-meta"><span>${escHtml(stG().n)}</span><span>№${q.id}</span></div>${stBubbles(q)}
+    <div class="st-foot"><button data-v="${q.id}" class="st-vote up ${q.my > 0 ? 'on' : ''}" onclick="stVote(${q.id},1)">👍 ${q.up}</button><button data-v="${q.id}" class="st-vote dn ${q.my < 0 ? 'on' : ''}" onclick="stVote(${q.id},-1)">👎 ${q.down}</button><span class="st-open">${stStyle.emo} Sticker</span></div>
+    <div class="st-acts" style="grid-template-columns:repeat(4,1fr)"><button class="st-act" onclick="stSend(${q.id})"><span>📤</span>Отправить</button><button class="st-act" onclick="stStory(${q.id})"><span>✨</span>В историю</button><button class="st-act" onclick="stSave(${q.id})"><span>💾</span>Сохранить</button><button class="st-act" onclick="stDel(${q.id})"><span>🗑</span>Удалить</button></div>
+    <div class="st-row"><span>Кто сказал</span><b style="display:flex;gap:6px;align-items:center">${stAva(a, 22)}${escHtml(a)} ${stBadge((STA[a] || {}).tag)}</b></div><div class="st-row"><span>Процитировал</span><b>${q.by === 'self-quote' ? 'self-quote' : escHtml(q.by)}</b></div><div class="st-row"><span>Создан</span><b>${q.ago}</b></div>
+    ${more.length ? `<div class="st-sec" style="margin:16px 0 8px;display:flex;justify-content:space-between">Ещё из группы<span style="color:var(--primary2);text-transform:none;cursor:pointer" onclick="stClose();ST.sub='all';stNav('feed')">Все цитаты</span></div>
+    <div class="st-chips" style="padding:0">${more.map(x => `<div class="st-mini" onclick="stOpen(${x.id})"><b style="color:${(STA[x.msgs[0].a] || {}).c}">${escHtml(x.msgs[0].a)}</b><br>${x.msgs[0].media ? '🎥 Видео' : escHtml(x.msgs[0].t)}<small>№${x.id} · 👍 ${x.up}</small></div>`).join('')}</div>` : ''}
+    <button class="g-btn ghost" onclick="stClose()">Закрыть</button>`;
+  ST.fx = 0; document.getElementById('st-ov').classList.add('open');
+}
+function stClose() { document.getElementById('st-ov').classList.remove('open'); }
+async function stSend(id, file) {
+  const q = ST.quotes.find(x => x.id === id); if (!q) return;
+  if (!LIVE) return showToast('📤 Стикер №' + id + ' отправлен в чат с ботом (демо)');
+  try { await gApi('/stk/send', 'POST', { id: q.qid, file: !!file }); showToast(file ? '💾 Файл отправлен вам в чат с ботом' : '📤 Стикер отправлен вам в чат с ботом'); } catch (e) { showToast(e.message); }
+}
+function stStory(id) { if (!LIVE) return showToast('✨ Стикер №' + id + ' → в историю (демо)'); stSend(id).then(() => showToast('✨ Откройте стикер в чате с ботом и добавьте в историю')); }
+function stSave(id) { stSend(id, true); }
+async function stDel(id) {
+  if (!confirm('Удалить стикер №' + id + '?')) return;
+  const q = ST.quotes.find(x => x.id === id);
+  if (LIVE) { try { await gApi('/stk/delete', 'POST', { id: q.qid }); } catch (e) { return showToast(e.message); } }
+  ST.quotes = ST.quotes.filter(x => x.id !== id); ST.arch = null; stClose(); stNav(0, 0, true); showToast('Удалено');
+}
+
+// ── Игра «Кто сказал?» (обновляется на месте, без перерисовки страницы)
+function stNewQ(force) {
+  const pool = stQ().filter(q => q.msgs.every(m => m.t && (!LIVE || m.aid)));
+  if (!pool.length || stAuthors().length < 2) { document.getElementById('st-body').innerHTML = '<div class="st-empty">В этой группе пока мало стикеров для игры</div>'; return false; }
+  if (!ST.g || force) {
+    const q = pool[Math.floor(Math.random() * pool.length)], ans = q.msgs[0].a;
+    const o = stAuthors().filter(n => n !== ans).sort(() => Math.random() - .5).slice(0, 3).concat(ans).sort(() => Math.random() - .5);
+    ST.g = { q, done: null, pick: null, opts: o };
+  }
+  return true;
+}
+const stScoreHtml = () => `<div>🔥 ${ST.streak}<small>серия</small></div><div style="text-align:right">${ST.best}<small>рекорд</small></div>`;
+function stLbHtml() {
+  const lb = LIVE ? ST.board.map(b => [b.name, b.best]) : [['ritiss', 12], ['Alexandr', 9], ['dammaker', 7], [ME, ST.best]].sort((a, b) => b[1] - a[1]);
+  return lb.map(([n, v], i) => `<div class="st-line"><div style="display:flex;gap:10px;align-items:center"><b>${i + 1}</b>${stAva(n, 28)}${escHtml(n)}</div><b>🔥 ${v}</b></div>`).join('');
+}
+function stGameBox() {
+  const g = ST.g, ans = g.q.msgs[0].a;
+  return `<div class="st-q">${stBubbles(g.q, { ...stStyle, role: !!g.done }, { hide: !g.done })}</div>
+    <div class="st-ans">${g.opts.map((n, i) => `<button class="st-an ${g.done ? (n === ans ? 'ok' : n === g.pick ? 'bad' : '') : ''}" onclick="stPick(${i})">${stAva(n, 28)}${escHtml(n)}</button>`).join('')}</div>
+    <div style="padding:0 14px">${g.done ? `<button class="g-btn" onclick="stNext(1)">${g.done === 'ok' ? 'Дальше ›' : 'Играть снова'}</button>` : `<button class="g-btn ghost" style="${ST.skip ? '' : 'opacity:.4'}" onclick="${ST.skip ? 'stNext(2)' : "showToast('Пропуск уже использован')"}">Пропустить (${ST.skip})</button>`}</div>`;
+}
+function stGame() {
+  if (!stNewQ(false)) return;
+  document.getElementById('st-body').innerHTML = `<div class="st-score" id="st-score">${stScoreHtml()}</div>
+    <div class="st-small" style="margin:6px 14px 0">Угадывай до первой ошибки. Один пропуск за серию.</div>
+    <div id="st-gbox">${stGameBox()}</div>
+    <div class="st-sec">Таблица лидеров</div><div class="st-set" id="st-lb">${stLbHtml()}</div>`;
+}
+function stNext(kind) {
+  const box = document.getElementById('st-gbox'); if (!box) return stGame();
+  if (kind === 2) ST.skip--;
+  box.classList.add('st-out');
+  setTimeout(() => {
+    if (!stNewQ(true)) return;
+    ST.fx = 1; box.innerHTML = stGameBox(); ST.fx = 0;
+    box.classList.remove('st-out', 'st-in'); void box.offsetWidth; box.classList.add('st-in');
+    const sc = document.getElementById('st-score'); if (sc) { sc.innerHTML = stScoreHtml(); sc.classList.remove('win'); }
+  }, 200);
+}
+function stPick(i) {
+  const g = ST.g; if (g.done) return;
+  g.pick = g.opts[i]; g.done = g.pick === g.q.msgs[0].a ? 'ok' : 'bad';
+  const sc = document.getElementById('st-score');
+  if (g.done === 'ok') { ST.streak++; ST.best = Math.max(ST.best, ST.streak); stConfetti(); if (LIVE) gApi('/stk/score', 'POST', { best: ST.best }).catch(() => {}); }
+  else { ST.streak = 0; ST.skip = 1; }
+  try { tg?.HapticFeedback?.notificationOccurred(g.done === 'ok' ? 'success' : 'error'); } catch (e) {}
+  if (sc) { sc.innerHTML = stScoreHtml(); sc.classList.toggle('win', g.done === 'ok'); }
+  document.getElementById('st-gbox').innerHTML = stGameBox();
+  const lb = document.getElementById('st-lb'); if (lb) lb.innerHTML = stLbHtml();
+}
+
+// ── Стиль
+function stSet(k, v) { stStyle[k] = v; try { localStorage.setItem('logix_stk', JSON.stringify(stStyle)); } catch (e) {}
+  if (LIVE) { clearTimeout(ST.sv); ST.sv = setTimeout(() => gApi('/stk/settings', 'POST', stStyle).catch(() => {}), 400); } stStyleView(); /* POST /stk/settings */ }
+const stSw = (k, t, d) => `<div class="st-line"><div>${t}<small>${d}</small></div><div class="st-sw ${stStyle[k] ? 'on' : ''}" onclick="stSet('${k}',${!stStyle[k]})"></div></div>`;
+const stOpt = (k, arr, dis) => `<div class="st-opt" style="${dis ? 'opacity:.4;pointer-events:none' : ''}">${arr.map(([v, t]) => `<button class="${stStyle[k] === v ? 'on' : ''}" onclick="stSet('${k}','${v}')">${t}</button>`).join('')}</div>`;
+function stStyleView() {
+  const demo = { msgs: [{ a: 'ALEKSANDR', t: 'Кто съел мой йогурт?', rep: 'ritiss: Офигеть' }, { a: 'ritiss', t: 'Там было написано «не трогать»' }, { a: 'Seettefy', t: 'Я не я' }, { a: 'Дмитрий', t: 'И не мой' }] };
+  const custom = !ST_COLORS.includes(stStyle.color);
+  document.getElementById('st-body').innerHTML = `<div class="st-q">${stBubbles(demo)}</div>
+    <div class="st-small" style="margin:6px 14px 0">Применяется в личном чате с ботом и в группах, где админы не задали стиль · сохраняется сразу</div>
+    <div class="st-sec">Внешний вид</div><div class="st-set"><div class="st-line" style="display:block"><b>Цвет цитаты</b><div class="st-colors">${ST_COLORS.map(c => `<div class="st-col ${stStyle.color === c ? 'on' : ''}" style="background:${c}" onclick="stSet('color','${c}')"></div>`).join('')}
+      <label class="st-col ${custom ? 'on' : ''}" style="background:${custom ? stStyle.color : 'var(--card2)'};display:flex;align-items:center;justify-content:center;position:relative">+<input type="color" value="${custom ? stStyle.color : '#7c3aed'}" onchange="stSet('color',this.value)" style="position:absolute;inset:0;opacity:0;width:100%;height:100%"></label></div></div>
+    ${stSw('grad', 'Авто-градиент', 'светлее сверху, темнее снизу')}
+    <div class="st-line"><div>Стиль цитаты</div>${stOpt('look', [['glass', 'Glass'], ['classic', 'Classic']])}</div>
+    <div class="st-line" style="display:block"><b>Эмодзи в тексте</b><small>как эмодзи выглядят на стикере</small><div class="st-opt" style="margin-top:8px;overflow-x:auto">${['Apple', 'Google', 'Twitter', 'JoyPixels', 'Blob'].map(e => `<button class="${stStyle.emoSt === e ? 'on' : ''}" onclick="stSet('emoSt','${e}')">${e}</button>`).join('')}</div></div>
+    <div class="st-line" style="display:block"><b>Эмодзи стикера</b><small>в ответах, уведомлениях и наборе стикеров группы</small><div class="st-colors">${ST_EMO.map(e => `<div class="st-col ${stStyle.emo === e ? 'on' : ''}" style="background:var(--card2);display:flex;align-items:center;justify-content:center;font-size:20px" onclick="stSet('emo','${e}')">${e}</div>`).join('')}</div></div></div>
+    <div class="st-sec">Формат и фон</div><div class="st-set">
+    <div class="st-line"><div>Формат<small>в группах — формат группы, ваш — только в личке с ботом</small></div>${stOpt('fmt', [['sticker', 'Sticker'], ['image', 'Image'], ['png', 'PNG']])}</div>
+    <div class="st-line"><div>Фон картинки<small>только для Image</small></div>${stOpt('pic', [['pattern', 'Pattern'], ['gradient', 'Gradient'], ['aurora', 'Aurora']], stStyle.fmt !== 'image')}</div></div>
+    <div class="st-sec">Что показывать</div><div class="st-set">
+    <div class="st-line"><div>Часть сообщения<small>как выглядит цитата из части текста</small></div>${stOpt('part', [['framed', 'Framed'], ['plain', 'Plain'], ['whole', 'Whole']])}</div>
+    ${stSw('media', 'Фото и видео', 'добавлять медиа в стикер')}${stSw('reply', 'Ответ на сообщение', 'показывать сообщение, на которое ответили')}${stSw('crop', 'Умная обрезка фото', 'фото без подписи — узкая полоса вокруг главного')}
+    ${stSw('role', 'Роль автора', 'владелец — фиолетовый, админ — зелёный, тег — свой цвет')}${stSw('topic', 'Название темы', 'тема форума, где сделан стикер')}</div>
+    <div class="st-sec">Приватность</div><div class="st-set">${stSw('hide', 'Не привязывать к моему профилю', 'в приложении без имени, без рейтинга и игры; для новых стикеров')}${stSw('fwd', 'Искать авторов пересылок', 'если автор скрыл профиль, найдём по имени и покажем фото')}</div>
+    <div style="padding:14px"><button class="g-btn ghost" style="color:var(--danger)" onclick="stStyle={...ST_DEF};stSet('color',ST_DEF.color);showToast('Сброшено')">Сбросить настройки</button></div>`;
 }
 
 // ─── START ────────────────────────────────────────────────

@@ -678,12 +678,14 @@ body { display: flex; flex-direction: column; }
 .toast {
   position: fixed; bottom: 90px; left: 50%; transform: translateX(-50%) translateY(20px);
   background: rgba(26,26,53,0.95); backdrop-filter: blur(16px);
-  border: 1px solid var(--border); color: var(--text);
+  border: 1px solid var(--border); color: #fff;
   padding: 10px 20px; border-radius: 20px; font-size: 14px;
+  max-width: calc(100vw - 32px); width: max-content; text-align: center;
   opacity: 0; transition: opacity .25s, transform .25s;
-  z-index: 300; white-space: nowrap;
+  z-index: 300; white-space: normal;
   box-shadow: 0 8px 24px rgba(0,0,0,0.4);
 }
+:root[data-theme="light"] .toast { background: rgba(255,255,255,.96); color: #000; box-shadow: 0 8px 24px rgba(0,0,0,0.15); }
 .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
 /* GAME + STATS */
 .g-card { margin: 12px 14px; background: var(--card); border: 1px solid var(--border); border-radius: 20px; padding: 18px; text-align: center; }
@@ -828,9 +830,22 @@ body { display: flex; flex-direction: column; }
 
 /* стиль «Telegram»: тёмный пузырь с хвостиком, префикс в конце сообщения */
 .stk.tg .b { border: 0; box-shadow: none; position: relative; font-size: 15px; backdrop-filter: none; }
-.stk.tg .col .b:last-child { border-bottom-left-radius: 4px; }
-.stk.tg .col .b:last-child::before { content: ""; position: absolute; left: -7px; bottom: 0; width: 12px; height: 14px; background: inherit; clip-path: polygon(100% 0, 100% 100%, 0 100%, 40% 70%); }
+.stk.tg .col .b:last-child { border-bottom-left-radius: 0; }
+/* хвостик: та же кривая, что в стикере (9×19), сплошной цвет пузыря и нахлёст 1px внутрь пузыря — без шва/полосы */
+.stk.tg .col .b:last-child::before { content: ""; position: absolute; left: -9px; bottom: 0; width: 10px; height: 19px; background: var(--tail, #2a2140); clip-path: path('M0 19 C4.95 19 9 11 9 0 L10 0 L10 19 Z'); pointer-events: none; }
 .stk.tg.part-plain .b::before { display: none; }
+/* настоящее оформление сообщения: форматирование, ссылки, спойлер, медиа */
+.stk .b code.stc { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: .92em; background: rgba(128,128,128,.28); border-radius: 4px; padding: 0 3px; }
+.stk .b .sl { color: #6ab3f3; }
+.stk .b.lt .sl { color: #2481cc; }
+.stk .b .sp { background: rgba(128,128,128,.82); color: transparent; border-radius: 4px; cursor: pointer; user-select: none; }
+.stk .b .sp.open { background: rgba(128,128,128,.25); color: inherit; }
+.stk .nm.gr { -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; color: transparent; }
+.stk .mw { position: relative; margin: 2px 0 4px; border-radius: 12px; overflow: hidden; line-height: 0; }
+.stk .mw img { display: block; width: 100%; max-width: 230px; max-height: 260px; object-fit: cover; border-radius: 12px; }
+.stk .mw .pl { position: absolute; left: 50%; top: 50%; width: 44px; height: 44px; margin: -22px 0 0 -22px; border-radius: 50%; background: rgba(0,0,0,.55); color: #fff; font-size: 18px; line-height: 44px; text-align: center; }
+.stk .skb { display: block; width: 130px; max-width: 60vw; height: auto; margin: 2px 0; }
+.stk .ml { margin: 2px 0 4px; padding: 10px 14px; border-radius: 12px; background: rgba(0,0,0,.32); font-size: 13.5px; min-width: 150px; }
 .stk .n { justify-content: space-between; gap: 14px; }
 .stk .r.end { margin-left: auto; }
 .stk .n { font-size: 12.5px; font-weight: 800; margin-bottom: 2px; display: flex; gap: 8px; align-items: center; }
@@ -1891,7 +1906,24 @@ async function loadModes() {
   }
 }
 
+// моноширинный нельзя совмещать с остальным оформлением: сначала предупреждаем, второе нажатие переключает
+const FMT_MODES = ['bold', 'italic', 'underline', 'crso', 'hide'];
+let monoArmedUntil = 0;
 async function toggleMode(mode) {
+  if (mode !== 'monospace') monoArmedUntil = 0;
+  if (mode === 'monospace' && !activeModes.has('monospace')) {
+    const others = FMT_MODES.filter(m => activeModes.has(m));
+    if (others.length) {
+      if (Date.now() > monoArmedUntil) {
+        monoArmedUntil = Date.now() + 5000;
+        showToast('Нажмите ещё раз, чтобы отключить другие режимы оформления и включить моноширинный', 4500);
+        try { tg?.HapticFeedback?.notificationOccurred('warning'); } catch (e) {}
+        return;
+      }
+      monoArmedUntil = 0;
+      for (const m of others) await toggleMode(m);   // выключаем остальные, затем включаем моноширинный
+    }
+  }
   const prev = new Set(activeModes);
   // оптимистично меняем сразу
   if (activeModes.has(mode)) {
@@ -1923,12 +1955,12 @@ async function toggleMode(mode) {
 
 // ─── TOAST ────────────────────────────────────────────────
 let toastTimer;
-function showToast(msg) {
+function showToast(msg, ms = 2800) {
   const el = document.getElementById('toast');
   el.textContent = msg;
   el.classList.add('show');
   clearTimeout(toastTimer);
-  toastTimer = setTimeout(() => el.classList.remove('show'), 2800);
+  toastTimer = setTimeout(() => el.classList.remove('show'), ms);
 }
 
 // ─── HELPERS ──────────────────────────────────────────────
@@ -2597,7 +2629,7 @@ const STA = {
 const TAGC = { owner: '#a855f7', admin: '#22c55e' };
 const ST_COLORS = ['#2a2140', '#1b2433', '#10333a', '#143323', '#3a3012', '#3b2412', '#3d1a22', '#3a1a38', '#16181d', '#ffffff'];
 const ST_EMO = ['💜', '🔥', '😎', '🤣', '✨', '🥹', '🤔', '💀'];
-const ST_DEF = { color: '#17141c', grad: false, look: 'tg', round: 20, fmt: 'sticker', pic: 'pattern', part: 'framed', role: true, reply: false, media: false, crop: false, topic: false, hide: false, fwd: true, emo: '💜', emoSt: 'Apple' };
+const ST_DEF = { color: '#2a2140', grad: false, look: 'tg', round: 20, fmt: 'sticker', pic: 'pattern', part: 'framed', role: true, reply: false, media: false, crop: false, topic: false, hide: false, fwd: true, emo: '💜', emoSt: 'Apple' };
 let stStyle = { ...ST_DEF };
 try { Object.assign(stStyle, JSON.parse(localStorage.getItem('logix_stk') || '{}')); } catch (e) {}
 const Q = (id, g, ago, by, up, down, msgs) => ({ id, g, ago, by, up, down, my: 0, msgs });
@@ -2621,8 +2653,37 @@ if (LIVE) { ST.groups = []; ST.quotes = []; ST.ready = false; ST.board = []; }
 const stQ = () => ST.quotes.filter(q => q.g === ST.gid);
 const stG = () => ST.groups[ST.gid];
 const stFrame = s => s.fmt !== 'image' ? 'var(--stk-panel)' : ({ pattern: 'repeating-linear-gradient(45deg,rgba(255,255,255,.05) 0 10px,transparent 10px 20px),#1f2e22', gradient: 'linear-gradient(135deg,#7c3aed,#06b6d4)', aurora: 'radial-gradient(circle at 20% 20%,#22c55e99,transparent 50%),radial-gradient(circle at 80% 70%,#a855f799,transparent 55%),#0d1b2a' })[s.pic];
-const stBg = s => s.grad ? `linear-gradient(180deg,color-mix(in srgb,${s.color} 78%,#fff),${s.color})` : s.color;
-const stTxt = s => s.color === '#ffffff' ? '#111' : '#fff';
+const stLight = s => { const h = String(s.color || '').replace('#', ''); if (h.length !== 6) return false; const n = parseInt(h, 16); return (((n >> 16) & 255) + ((n >> 8) & 255) + (n & 255)) / 3 > 190; };
+// как в стикере: чуть светлее слева сверху и чуть темнее справа снизу
+const stBg = s => `linear-gradient(135deg,color-mix(in srgb,${s.color} ${s.grad ? 91 : 94}%,#fff),color-mix(in srgb,${s.color} ${s.grad ? 87 : 90}%,#000))`;
+const stTxt = s => stLight(s) ? '#111' : '#fff';
+const stNameBg = (c, light) => { const k = light ? '#000' : '#fff'; return `linear-gradient(90deg,color-mix(in srgb,${c} 80%,${k}),color-mix(in srgb,${c} 55%,${k}) 55%,color-mix(in srgb,${c} 64%,${k}))`; };
+const ST_LINK = ['mention', 'text_mention', 'text_link', 'url', 'hashtag', 'cashtag', 'bot_command', 'email', 'phone_number'];
+// текст с настоящим форматированием сообщения (offset/length — в единицах UTF-16, как и в JS-строках)
+function stRich(t, ents) {
+  t = t || '';
+  if (!ents || !ents.length) return escHtml(t).replace(/\n/g, '<br>');
+  const cuts = new Set([0, t.length]);
+  ents.forEach(e => { cuts.add(Math.max(0, Math.min(t.length, e.o))); cuts.add(Math.max(0, Math.min(t.length, e.o + e.l))); });
+  const pts = [...cuts].sort((a, b) => a - b);
+  let out = '';
+  for (let i = 0; i < pts.length - 1; i++) {
+    const a = pts[i], b = pts[i + 1], seg = t.slice(a, b);
+    if (!seg) continue;
+    const act = ents.filter(e => e.o <= a && e.o + e.l >= b).map(e => e.t);
+    let h = escHtml(seg).replace(/\n/g, '<br>');
+    if (act.includes('code') || act.includes('pre')) h = `<code class="stc">${h}</code>`;
+    if (act.includes('bold')) h = `<b>${h}</b>`;
+    if (act.includes('italic')) h = `<i>${h}</i>`;
+    if (act.includes('underline')) h = `<u>${h}</u>`;
+    if (act.includes('strikethrough')) h = `<s>${h}</s>`;
+    if (act.some(x => ST_LINK.includes(x))) h = `<span class="sl">${h}</span>`;
+    if (act.includes('spoiler')) h = `<span class="sp" onclick="event.stopPropagation();this.classList.toggle('open')">${h}</span>`;
+    out += h;
+  }
+  return out;
+}
+const stMediaUrl = u => !u ? '' : (/^https?:/.test(u) ? u : API_URL + u);
 const stRes = s => ({ ...s });
 
 function stAva(n, sz = 30, extra = '') {
@@ -2631,21 +2692,41 @@ function stAva(n, sz = 30, extra = '') {
   const img = m.ava ? `<img src="${escHtml(m.ava)}" style="position:absolute;inset:0;width:100%;height:100%;border-radius:50%;object-fit:cover" onerror="this.remove()">` : '';
   return `<div class="av" style="${st};background:${m.c};position:relative">${escHtml(n[0].toUpperCase())}${img}</div>`;
 }
-function stBadge(t, cls) {
+function stBadge(t, cls, light) {
   if (!t) return '';
-  const c = t.c || TAGC[t.kind];
-  return `<span class="r${cls ? ' ' + cls : ''}" style="color:${c};background:color-mix(in srgb,${c} 22%,transparent)">${escHtml(t.t)}</span>`;
+  const c = t.c || TAGC[t.kind];   // владелец — фиолетовый, админ — зелёный; обычный префикс — нейтральная плашка, как в стикере
+  const st = c
+    ? `color:${light ? `color-mix(in srgb,${c} 75%,#000)` : `color-mix(in srgb,${c} 90%,#fff)`};background:color-mix(in srgb,${c} 18%,transparent)`
+    : `color:color-mix(in srgb,currentColor 72%,transparent);background:${light ? 'rgba(0,0,0,.1)' : 'rgba(255,255,255,.12)'}`;
+  return `<span class="r${cls ? ' ' + cls : ''}" style="${st}">${escHtml(t.t)}</span>`;
 }
 function stBubbles(q, s = stStyle, o = {}) {
   const gr = [];
   q.msgs.slice(0, o.max || 99).forEach(m => { const l = gr[gr.length - 1]; l && l.a === m.a ? l.m.push(m) : gr.push({ a: m.a, m: [m] }); });
+  const plain = s.part === 'plain', light = stLight(s), tx = stTxt(s);
   const h = gr.map((g, gi) => {
     const meta = STA[g.a] || { c: '#a78bfa' };
+    const bst = `background:${plain ? 'transparent' : stBg(s)};color:${plain ? 'var(--text)' : tx};--tail:${s.color}`;
     const col = g.m.map((m, i) => {
-      const nm = i === 0 && !o.hide ? `<div class="n" style="color:${meta.c}"><span class="nm">${escHtml(g.a)}</span>${s.role ? stBadge(meta.tag, 'end') : ''}</div>` : '';   // префикс на строке ника, справа
-      const end = '';
-      const body = (s.reply && m.rep ? `<div class="rep">${escHtml(m.rep)}</div>` : '') + (m.media ? '<div class="vid">▶️</div>' : escHtml(m.t));
-      return `<div class="b" style="background:${s.part === 'plain' ? 'transparent' : stBg(s)};color:${s.part === 'plain' ? 'var(--text)' : stTxt(s)}">${nm}${body}${end}</div>`;
+      const nameStyle = plain ? `color:${meta.c}` : `background-image:${stNameBg(meta.c, light)}`;
+      const nm = i === 0 && !o.hide ? `<div class="n"><span class="nm${plain ? '' : ' gr'}" style="${nameStyle}">${escHtml(g.a)}</span>${s.role ? stBadge(meta.tag, 'end', light && !plain) : ''}</div>` : '';   // префикс на строке ника, справа
+      const url = stMediaUrl(m.img), kind = typeof m.media === 'string' ? m.media : '';
+      const rep = s.reply && m.rep ? `<div class="rep">${escHtml(m.rep)}</div>` : '';
+      const text = m.t || (kind === 'sticker' && !url ? (m.semo || '') : '');
+      const txt = text ? stRich(text, m.ent) : '';
+      let media = '';
+      if (m.media && url && kind === 'sticker') {
+        // стикер Telegram рисуется без пузыря (как в самом стикере); пузырь остаётся только под ником
+        return (nm ? `<div class="b${light ? ' lt' : ''}" style="${bst}">${nm}</div>` : '') + `<img class="skb" src="${escHtml(url)}" alt="" onerror="this.remove()">`;
+      } else if (m.media && url) {
+        media = `<div class="mw"><img src="${escHtml(url)}" alt="" onerror="this.parentNode.remove()">${kind === 'video' ? '<span class="pl">▶</span>' : ''}</div>`;
+      } else if (m.media && kind) {
+        const lab = m.lab || ({ photo: 'Фото', video: 'Видео', voice: 'Голосовое', file: 'Файл', sticker: 'Стикер' }[kind] || 'Медиа');
+        media = `<div class="ml">${kind === 'video' ? '▶ ' : ''}${escHtml(lab)}</div>`;
+      } else if (m.media) {
+        media = '<div class="vid">▶️</div>';   // демо-данные без файла
+      }
+      return `<div class="b${light ? ' lt' : ''}" style="${bst}">${nm}${rep}${media}${txt}</div>`;
     }).join('');
     return `<div class="g" style="--k:${gi}">${stAva(o.hide ? '?' : g.a)}<div class="col">${col}</div></div>`;
   }).join('');

@@ -2629,7 +2629,7 @@ const STA = {
 const TAGC = { owner: '#a855f7', admin: '#22c55e' };
 const ST_COLORS = ['#2a2140', '#1b2433', '#10333a', '#143323', '#3a3012', '#3b2412', '#3d1a22', '#3a1a38', '#16181d', '#ffffff'];
 const ST_EMO = ['💜', '🔥', '😎', '🤣', '✨', '🥹', '🤔', '💀'];
-const ST_DEF = { color: '#2a2140', grad: false, look: 'tg', round: 20, fmt: 'sticker', pic: 'pattern', part: 'framed', role: true, reply: false, media: false, crop: false, topic: false, hide: false, fwd: true, emo: '💜', emoSt: 'Apple' };
+const ST_DEF = { color: '#2a2140', grad: true, look: 'tg', round: 20, fmt: 'sticker', pic: 'pattern', part: 'framed', role: true, reply: false, media: false, crop: false, topic: false, hide: false, fwd: true, emo: '💜', emoSt: 'Apple' };
 let stStyle = { ...ST_DEF };
 try { Object.assign(stStyle, JSON.parse(localStorage.getItem('logix_stk') || '{}')); } catch (e) {}
 const Q = (id, g, ago, by, up, down, msgs) => ({ id, g, ago, by, up, down, my: 0, msgs });
@@ -2655,7 +2655,11 @@ const stG = () => ST.groups[ST.gid];
 const stFrame = s => s.fmt !== 'image' ? 'var(--stk-panel)' : ({ pattern: 'repeating-linear-gradient(45deg,rgba(255,255,255,.05) 0 10px,transparent 10px 20px),#1f2e22', gradient: 'linear-gradient(135deg,#7c3aed,#06b6d4)', aurora: 'radial-gradient(circle at 20% 20%,#22c55e99,transparent 50%),radial-gradient(circle at 80% 70%,#a855f799,transparent 55%),#0d1b2a' })[s.pic];
 const stLight = s => { const h = String(s.color || '').replace('#', ''); if (h.length !== 6) return false; const n = parseInt(h, 16); return (((n >> 16) & 255) + ((n >> 8) & 255) + (n & 255)) / 3 > 190; };
 // как в стикере: чуть светлее слева сверху и чуть темнее справа снизу
-const stBg = s => `linear-gradient(135deg,color-mix(in srgb,${s.color} ${s.grad ? 91 : 94}%,#fff),color-mix(in srgb,${s.color} ${s.grad ? 87 : 90}%,#000))`;
+const stLt = s => `color-mix(in srgb,${s.color} ${s.grad ? 74 : 94}%,#fff)`;
+const stDk = s => `color-mix(in srgb,${s.color} ${s.grad ? 70 : 90}%,#000)`;
+// «to bottom right»: левый нижний угол (откуда растёт хвостик) всегда ровно посередине градиента — цвет хвостика совпадает с пузырём при любом размере
+const stBg = s => `linear-gradient(to bottom right,${stLt(s)},${stDk(s)})`;
+const stTail = s => `color-mix(in srgb,${stLt(s)},${stDk(s)})`;
 const stTxt = s => stLight(s) ? '#111' : '#fff';
 const stNameBg = (c, light) => { const k = light ? '#000' : '#fff'; return `linear-gradient(90deg,color-mix(in srgb,${c} 80%,${k}),color-mix(in srgb,${c} 55%,${k}) 55%,color-mix(in srgb,${c} 64%,${k}))`; };
 const ST_LINK = ['mention', 'text_mention', 'text_link', 'url', 'hashtag', 'cashtag', 'bot_command', 'email', 'phone_number'];
@@ -2706,7 +2710,7 @@ function stBubbles(q, s = stStyle, o = {}) {
   const plain = s.part === 'plain', light = stLight(s), tx = stTxt(s);
   const h = gr.map((g, gi) => {
     const meta = STA[g.a] || { c: '#a78bfa' };
-    const bst = `background:${plain ? 'transparent' : stBg(s)};color:${plain ? 'var(--text)' : tx};--tail:${s.color}`;
+    const bst = `background:${plain ? 'transparent' : stBg(s)};color:${plain ? 'var(--text)' : tx};--tail:${stTail(s)}`;
     const col = g.m.map((m, i) => {
       const nameStyle = plain ? `color:${meta.c}` : `background-image:${stNameBg(meta.c, light)}`;
       const nm = i === 0 && !o.hide ? `<div class="n"><span class="nm${plain ? '' : ' gr'}" style="${nameStyle}">${escHtml(g.a)}</span>${s.role ? stBadge(meta.tag, 'end', light && !plain) : ''}</div>` : '';   // префикс на строке ника, справа
@@ -2746,7 +2750,7 @@ async function stBoot() {
 async function stFetch() {
   const g = ST.groups[ST.gid]; if (!g) return;
   const r = await gApi('/stk/list?gid=' + g.id);
-  ST.board = r.board || []; ST.best = Math.max(ST.best, r.best || 0); ST.arch = null;
+  ST.fts = Date.now(); ST.board = r.board || []; ST.best = Math.max(ST.best, r.best || 0); ST.arch = null;
   ST.quotes = r.quotes.map(q => { q.g = ST.gid; q.ago = stAgo(q.ts); q.msgs.forEach(m => { STA[m.a] = { c: m.c || '#a78bfa', tag: m.tag, ava: m.aid ? `${API_URL}/stk/ava?u=${m.aid}` : null }; }); return q; });
 }
 async function stLoad() {
@@ -2755,6 +2759,8 @@ async function stLoad() {
   if (!ST.ready) {
     b.innerHTML = '<div class="st-empty">Загрузка…</div>';
     try { await stBoot(); await stFetch(); } catch (e) { b.innerHTML = '<div class="st-empty">Не удалось загрузить: ' + escHtml(e.message) + '</div>'; return; }
+  } else if (Date.now() - (ST.fts || 0) > 20000) {   // при каждом открытии вкладки подтягиваем свежие префиксы, имена и оценки
+    try { await stFetch(); } catch (e) {}
   }
   const wantChat = new URLSearchParams(location.search).get('chat');   // открыто из инлайн-панели конкретной группы
   if (wantChat && !window.ST_CHAT_DONE) {
@@ -2942,7 +2948,7 @@ async function stDel(id) {
 
 // ── Игра «Кто сказал?» (обновляется на месте, без перерисовки страницы)
 function stNewQ(force) {
-  const pool = stQ().filter(q => q.msgs.every(m => m.t && (!LIVE || m.aid)));
+  const pool = stQ().filter(q => q.msgs.every(m => m.t && (!LIVE || m.aid) && m.a === q.msgs[0].a));   // в игре только реплики одного автора — иначе неясно, кого угадывать
   if (!pool.length || stAuthors().length < 2) { document.getElementById('st-body').innerHTML = '<div class="st-empty">В этой группе пока мало стикеров для игры</div>'; return false; }
   if (!ST.g || force) {
     const q = pool[Math.floor(Math.random() * pool.length)], ans = q.msgs[0].a;

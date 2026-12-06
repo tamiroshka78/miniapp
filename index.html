@@ -1381,7 +1381,7 @@ async function fetchAvatar(userId) {
         avatarEl.appendChild(img);
       };
       img.onerror = () => { /* буква останется */ };
-      img.src = data.photo_url;
+      img.src = apiMedia(data.photo_url);
     }
   } catch (e) {
     // тихо — буква останется
@@ -1612,7 +1612,7 @@ async function loadChats() {
   document.getElementById('chats-wrapper').style.display = 'none';
 
   try {
-    const r = await fetch(`${API_URL}/chats?user_id=${currentUserId}`);
+    const r = await fetch(`${API_URL}/chats?user_id=${currentUserId}`, { headers: { 'X-Init-Data': tg?.initData || '' } });
     if (!r.ok) throw new Error('HTTP ' + r.status);
     const data = await r.json();
     const chats = data.chats || [];
@@ -1664,7 +1664,7 @@ async function openChat(chatId, chatName) {
   document.getElementById('chat-screen').classList.add('slide-in');
 
   try {
-    const r = await fetch(`${API_URL}/chats/${chatId}/messages?user_id=${currentUserId}`);
+    const r = await fetch(`${API_URL}/chats/${chatId}/messages?user_id=${currentUserId}`, { headers: { 'X-Init-Data': tg?.initData || '' } });
     if (!r.ok) throw new Error('HTTP ' + r.status);
     const data = await r.json();
     const msgs = data.messages || [];
@@ -1684,16 +1684,17 @@ async function openChat(chatId, chatName) {
 
       // Медиа-блок
       let mediaHtml = '';
+      const murl = apiMedia(m.media_url);
       if (m.media_url) {
         const mt = m.media_type || '';
         if (mt.startsWith('image') || mt === 'photo') {
-          mediaHtml = `<div class="msg-media"><img src="${escHtml(m.media_url)}" loading="lazy" onerror="this.parentElement.style.display='none'"></div>`;
+          mediaHtml = `<div class="msg-media"><img src="${escHtml(murl)}" loading="lazy" onerror="this.parentElement.style.display='none'"></div>`;
         } else if (mt.startsWith('video') || mt === 'video_note') {
-          mediaHtml = `<div class="msg-media"><video src="${escHtml(m.media_url)}" controls playsinline style="max-height:200px"></video></div>`;
+          mediaHtml = `<div class="msg-media"><video src="${escHtml(murl)}" controls playsinline style="max-height:200px"></video></div>`;
         } else if (mt === 'voice') {
-          mediaHtml = `<div class="msg-media"><audio src="${escHtml(m.media_url)}" controls style="width:100%"></audio></div>`;
+          mediaHtml = `<div class="msg-media"><audio src="${escHtml(murl)}" controls style="width:100%"></audio></div>`;
         } else if (mt === 'sticker') {
-          mediaHtml = `<div class="msg-media"><img src="${escHtml(m.media_url)}" loading="lazy" style="max-width:120px" onerror="this.parentElement.style.display='none'"></div>`;
+          mediaHtml = `<div class="msg-media"><img src="${escHtml(murl)}" loading="lazy" style="max-width:120px" onerror="this.parentElement.style.display='none'"></div>`;
         } else if (mt) {
           const icons = {document:'📄', animation:'🎞️', audio:'🎵', video_note:'⭕'};
           const icon = icons[mt] || '📎';
@@ -1713,7 +1714,7 @@ async function openChat(chatId, chatName) {
         <div class="msg-bubble${mine ? ' mine' : ''}">
           ${mine ? '' : `<div class="msg-sender">${escHtml(m.sender_name)}</div>`}
           ${mediaHtml}
-          ${m.text ? `<div class="msg-text">${escHtml(m.text)}</div>` : ''}
+          ${m.text ? `<div class="msg-text">${escHtml(m.text)}</div>` : (mediaHtml ? '' : '<div class="msg-text" style="opacity:.55;font-style:italic">(текст не сохранён)</div>')}
           <div class="msg-footer">
             <span class="msg-time">${m.time}</span>
             <span class="msg-event-badge ${badgeClass}">${badgeText}</span>
@@ -1970,6 +1971,9 @@ function pluralDays(n) {
   if ([2,3,4].includes(a % 10) && ![12,13,14].includes(a % 100)) return 'дня';
   return 'дней';
 }
+
+// ссылки на медиа приходят относительными (/media?...) — добавляем адрес сервера
+function apiMedia(u) { return (u && u.charAt(0) === '/') ? API_URL + u : u; }
 
 function escHtml(s) {
   return (s || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');

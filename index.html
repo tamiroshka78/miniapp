@@ -338,6 +338,10 @@ body { display: flex; flex-direction: column; }
   min-height: calc(100vh - 130px);
 }
 
+/* Пока открыта переписка: высота = видимая область, длинный скрытый список не растягивает страницу */
+.chats-wrapper.chat-open { height: calc(100vh - 130px); min-height: 0; }
+.chats-wrapper.chat-open .chat-list-screen { height: 100%; overflow: hidden; }
+
 /* Chat list */
 .chat-list-screen {
   transition: transform .3s cubic-bezier(.4,0,.2,1);
@@ -1647,6 +1651,7 @@ async function loadChats() {
 // ─── OPEN / CLOSE CHAT ────────────────────────────────────
 let currentChatId = null;
 let currentChatName = '';
+let chatListScrollTop = 0;
 async function openChat(chatId, chatName) {
   currentChatId = chatId;
   currentChatName = chatName;
@@ -1660,6 +1665,11 @@ async function openChat(chatId, chatName) {
   msgContainer.innerHTML = '<div class="chat-msgs-loading"></div>';
 
   // Slide
+  // запоминаем позицию списка и фиксируем высоту блока, чтобы страница не прокручивалась «в пустоту»
+  const scroller = document.querySelector('.content');
+  chatListScrollTop = scroller ? scroller.scrollTop : 0;
+  if (scroller) scroller.scrollTop = 0;
+  document.getElementById('chats-wrapper')?.classList.add('chat-open');
   document.getElementById('chat-list-screen').classList.add('slide-out');
   document.getElementById('chat-screen').classList.add('slide-in');
 
@@ -1735,6 +1745,12 @@ async function openChat(chatId, chatName) {
 }
 
 function closeChat() {
+  const wrap = document.getElementById('chats-wrapper');
+  if (wrap && wrap.classList.contains('chat-open')) {   // восстанавливаем позицию, только если переписка была открыта
+    wrap.classList.remove('chat-open');
+    const scroller = document.querySelector('.content');
+    if (scroller) scroller.scrollTop = chatListScrollTop;
+  }
   document.getElementById('chat-list-screen').classList.remove('slide-out');
   document.getElementById('chat-screen').classList.remove('slide-in');
 }

@@ -345,6 +345,19 @@ body { display: flex; flex-direction: column; }
   box-shadow: 0 4px 10px rgba(124,58,237,0.3);
 }
 
+.ban-overlay {
+  position: fixed; inset: 0; z-index: 99999;
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  text-align: center; padding: 32px 28px;
+  padding-top: calc(32px + env(safe-area-inset-top, 0px));
+  padding-bottom: calc(32px + env(safe-area-inset-bottom, 0px));
+  background: radial-gradient(circle at 50% 35%, #4a0d14 0%, #1a0508 70%);
+  color: #fff;
+}
+.ban-overlay .ban-icon { font-size: 96px; line-height: 1; margin-bottom: 18px; }
+.ban-overlay .ban-title { font-size: 30px; font-weight: 800; margin-bottom: 10px; }
+.ban-overlay .ban-reason { font-size: 15px; opacity: .75; max-width: 320px; word-break: break-word; }
+
 /* ══════════════════════════════════════
    CHATS PAGE
 ══════════════════════════════════════ */
@@ -1357,6 +1370,40 @@ function inviteFriend() {
   window.open(url, '_blank');
 }
 
+// ─── БАН: полноэкранная заглушка ──────────────────────────
+function showBanned(reason) {
+  let el = document.getElementById('ban-overlay');
+  if (!el) {
+    el = document.createElement('div');
+    el.id = 'ban-overlay';
+    el.className = 'ban-overlay';
+    el.innerHTML = '<div class="ban-icon">⛔</div><div class="ban-title">Вы забанены</div><div class="ban-reason" id="ban-reason"></div>';
+    document.body.appendChild(el);
+    document.body.style.overflow = 'hidden';
+    try { tg?.MainButton?.hide(); tg?.expand?.(); } catch (e) {}
+  }
+  const r = document.getElementById('ban-reason');
+  if (r && reason) r.textContent = 'Причина: ' + reason;
+}
+async function checkBan() {
+  try {
+    const uid = tg?.initDataUnsafe?.user?.id;
+    if (!uid) return;
+    const r = await _origFetch(`${API_URL}/ban_status?user_id=${uid}`, { headers: { 'X-Init-Data': tg?.initData || '' } });
+    const d = await r.json();
+    if (d && d.banned) showBanned(d.reason);
+  } catch (e) {}
+}
+// любой ответ сервера «403 banned» тоже включает заглушку
+const _origFetch = window.fetch.bind(window);
+window.fetch = async (...args) => {
+  const resp = await _origFetch(...args);
+  if (resp.status === 403) {
+    resp.clone().json().then(d => { if (d && d.banned) showBanned(); }).catch(() => {});
+  }
+  return resp;
+};
+
 const CHAT_COLORS = ['#7c3aed','#06b6d4','#f59e0b','#22c55e','#ef4444','#a855f7','#3b82f6'];
 
 let currentTab    = 'profile';
@@ -1381,6 +1428,7 @@ function toggleTheme() {
 }
 
 async function init() {
+  checkBan();
   applyTheme(document.documentElement.dataset.theme === 'light' ? 'light' : 'dark');
   const user = tg?.initDataUnsafe?.user;
 

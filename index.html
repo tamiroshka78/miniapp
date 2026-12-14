@@ -3204,12 +3204,12 @@ if (Date.now() < Date.UTC(2027, 0, 27, 21)) {   // по 27.01 включител
     }
     raf = requestAnimationFrame(draw);
   }
-  music.addEventListener('error', () => showToast('Музыка: не загрузился newyear.mp3'));
-  const play = () => {
-    if (on && !document.hidden && music.paused) music.play().catch(e => {
-      if (e.name !== 'NotAllowedError' && e.name !== 'AbortError') showToast('Музыка: ' + e.name);
-    });
-  };
+  let backup = false;   // сначала файл с GitHub, если он не открылся — с сервера бота
+  music.addEventListener('error', () => {
+    if (!backup) { backup = true; music.src = API_URL + '/newyear.mp3'; play(); }
+    else showToast('Музыка: newyear.mp3 не открывается ни на GitHub, ни на сервере бота');
+  });
+  const play = () => { if (on && !document.hidden && music.paused) music.play().catch(() => {}); };
   function apply() {
     btn.classList.toggle('off', !on);
     btn.setAttribute('aria-pressed', on);

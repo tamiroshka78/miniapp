@@ -1230,12 +1230,12 @@ body { display: flex; flex-direction: column; }
           <div class="settings-row-value">Русский</div>
           <div class="settings-row-arrow">›</div>
         </div>
-        <div class="settings-row" onclick="showToast('Написать в поддержку — /feedback в боте')">
+        <div class="settings-row" onclick="showToast('Написать в поддержку — кнопка «Поддержка» в боте')">
           <div class="settings-row-icon" style="background:rgba(243,156,18,0.2)">💬</div>
           <div class="settings-row-label">Помощь</div>
           <div class="settings-row-arrow">›</div>
         </div>
-        <div class="settings-row" onclick="showToast('Отправьте /start боту, чтобы узнать подробнее')">
+        <div class="settings-row" onclick="showToast('Нажмите «Меню» в боте, чтобы узнать подробнее')">
           <div class="settings-row-icon" style="background:rgba(124,58,237,0.2)">❓</div>
           <div class="settings-row-label">Вопросы о LogiX</div>
           <div class="settings-row-arrow">›</div>
@@ -3182,7 +3182,7 @@ if (Date.now() < Date.UTC(2027, 0, 27, 21)) {   // по 27.01 включител
   const btn = document.getElementById('ny-btn');
   const cv = document.createElement('canvas'); cv.id = 'ny-snow'; document.body.appendChild(cv);
   const ctx = cv.getContext('2d');
-  const music = new Audio(API_URL + '/newyear.mp3');   // громкость уже снижена в самом файле
+  const music = new Audio('newyear.mp3');   // громкость уже снижена в самом файле
   music.loop = true; music.preload = 'none';
   let on = true, raf = 0, last = 0;
   try { on = localStorage.getItem('ny_fx') !== '0'; } catch (e) {}
@@ -3218,7 +3218,7 @@ if (Date.now() < Date.UTC(2027, 0, 27, 21)) {   // по 27.01 включител
     apply();
   });
   // браузер разрешает звук только после первого касания
-  ['pointerup', 'touchend', 'keydown'].forEach(ev => document.addEventListener(ev, play));
+  ['click', 'pointerup', 'touchend', 'keydown'].forEach(ev => document.addEventListener(ev, play));
   document.addEventListener('visibilitychange', () => document.hidden ? music.pause() : play());
   apply();
 })();
